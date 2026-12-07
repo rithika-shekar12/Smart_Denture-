@@ -1,0 +1,4712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DentaGuard AI — Smart Denture Hygiene Monitoring</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg-page: #f4f7fa;
+  --bg-drawer: #0f172a;
+  --surface: #ffffff;
+  --surface-soft: #f8fafc;
+  --surface-tint: #f0fdfa;
+  --border: #e2e8f0;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --text-light: #94a3b8;
+
+  --teal-600: #0d9488;
+  --teal-700: #0f766e;
+  --teal-100: #ccfbf1;
+  --cyan-600: #0284c7;
+
+  --emerald-600: #059669;
+  --emerald-100: #d1fae5;
+  --sky-600: #0284c7;
+  --sky-100: #e0f2fe;
+  --amber-700: #b45309;
+  --amber-100: #fef3c7;
+  --rose-600: #e11d48;
+  --rose-100: #ffe4e6;
+
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --shadow-card: 0 2px 12px rgba(15, 23, 42, 0.05);
+  --shadow-elevated: 0 18px 45px rgba(15, 23, 42, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  min-height: 100%;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg-page);
+  color: var(--text-main);
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select {
+  font-family: inherit;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* =========================================================
+   AUTHENTICATION SCREEN
+   ========================================================= */
+.auth-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: radial-gradient(circle at top right, #d9f3ef 0%, #f1f5f9 48%, #e2e8f0 100%);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 500px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 28px;
+  box-shadow: var(--shadow-elevated);
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.brand-mark svg {
+  width: 40px;
+  height: 40px;
+  display: block;
+}
+
+.brand-mark.small svg {
+  width: 32px;
+  height: 32px;
+}
+
+.auth-brand h1 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.auth-brand p {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 11px;
+  margin-bottom: 18px;
+}
+
+.auth-tab {
+  border: none;
+  background: transparent;
+  padding: 9px 6px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.auth-tab.active {
+  background: #fff;
+  color: var(--teal-700);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.auth-form {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth-form.active {
+  display: flex;
+}
+
+.auth-hint {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.auth-error {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--rose-100);
+  color: var(--rose-600);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* =========================================================
+   APP SHELL & COLLAPSIBLE LEFT COLUMN DRAWER
+   ========================================================= */
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  position: relative;
+}
+
+.left-drawer {
+  width: 268px;
+  background: var(--bg-drawer);
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 14px;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;
+  transform: translateX(-100%);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.app-shell.drawer-open .left-drawer {
+  transform: translateX(0);
+}
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 40;
+}
+
+@media (min-width: 1024px) {
+  .app-shell.drawer-open .main-workspace {
+    margin-left: 268px;
+  }
+  .drawer-backdrop {
+    display: none !important;
+  }
+}
+
+.main-workspace {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  transition: margin-left 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding: 0 4px;
+}
+
+.brand-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-inline strong {
+  display: block;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.96rem;
+}
+
+.brand-inline small {
+  display: block;
+  font-size: 0.7rem;
+  color: #94a3b8;
+}
+
+.drawer-close-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: #cbd5e1;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.drawer-close-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.drawer-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #cbd5e1;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+}
+
+.nav-item.active {
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.35), rgba(2, 132, 199, 0.28));
+  border-color: rgba(45, 212, 191, 0.45);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.nav-ico {
+  font-size: 1rem;
+  width: 20px;
+  text-align: center;
+}
+
+.nav-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 8px 6px;
+}
+
+.drawer-footer {
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.drawer-user-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar-mini {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--teal-600), var(--cyan-600));
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.drawer-user-meta strong {
+  display: block;
+  font-size: 0.8rem;
+  color: #f8fafc;
+}
+
+.drawer-user-meta small {
+  display: block;
+  font-size: 0.68rem;
+  color: #94a3b8;
+}
+
+.btn-outline-dark {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #e2e8f0;
+  padding: 8px 12px;
+  border-radius: 9px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-outline-dark:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* =========================================================
+   TOP BAR & CONTENT AREA
+   ========================================================= */
+.topbar {
+  background: #ffffff;
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.menu-toggle-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  font-size: 1.15rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  color: var(--text-main);
+}
+
+.menu-toggle-btn:hover {
+  background: #e2e8f0;
+}
+
+.topbar-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.topbar-subtitle {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text-main);
+  border-radius: 10px;
+  padding: 7px 11px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.icon-btn:hover {
+  background: #e2e8f0;
+}
+
+.badge-count {
+  background: var(--teal-600);
+  color: #fff;
+  font-size: 0.68rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.in-app-toast {
+  background: #0f172a;
+  color: #f8fafc;
+  margin: 14px 24px 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border-left: 4px solid #2dd4bf;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+}
+
+.toast-icon { font-size: 1.2rem; }
+.toast-body { flex: 1; }
+.toast-body strong { font-size: 0.85rem; display: block; }
+.toast-body p { font-size: 0.78rem; color: #cbd5e1; margin-top: 2px; }
+.toast-close { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 0.9rem; }
+
+.content-area {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.app-view {
+  display: none;
+  animation: fadeIn 0.22s ease;
+}
+
+.app-view.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.view-header {
+  margin-bottom: 18px;
+}
+
+.view-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.view-header h2 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.view-header p {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* =========================================================
+   CARDS, GRIDS, FORMS & BUTTONS
+   ========================================================= */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 18px;
+}
+
+.two-col-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.two-col-grid.wide-left {
+  grid-template-columns: 1.25fr 0.95fr;
+}
+
+.two-col-grid .card,
+.col-stack .card {
+  margin-bottom: 0;
+}
+
+.col-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card h3 {
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.card-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: #f1f5f9;
+  color: var(--text-muted);
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.pill-teal { background: var(--teal-100); color: var(--teal-700); }
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.status-badge.large {
+  font-size: 0.85rem;
+  padding: 5px 14px;
+  margin-bottom: 8px;
+}
+
+.status-excellent { background: var(--emerald-100); color: var(--emerald-600); }
+.status-good { background: var(--sky-100); color: var(--sky-600); }
+.status-fair { background: var(--amber-100); color: var(--amber-700); }
+.status-poor { background: var(--rose-100); color: var(--rose-600); }
+
+.form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.field input,
+.field select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  color: var(--text-main);
+  background: #fff;
+  outline: none;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--teal-600);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-outline-sm {
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  border: none;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--teal-600), var(--cyan-600));
+  color: #fff;
+  padding: 11px 18px;
+  font-size: 0.86rem;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.22);
+}
+
+.btn-primary.btn-sm { padding: 8px 14px; font-size: 0.8rem; }
+.btn-primary:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn-secondary {
+  background: #0f172a;
+  color: #fff;
+  padding: 10px 16px;
+  font-size: 0.84rem;
+}
+
+.btn-outline-sm {
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  color: var(--text-main);
+  padding: 7px 12px;
+  font-size: 0.78rem;
+  border-radius: 8px;
+}
+
+.btn-outline-sm.danger { color: var(--rose-600); border-color: #fecdd3; }
+.btn-full { width: 100%; }
+
+.inline-link {
+  background: none;
+  border: none;
+  color: var(--teal-700);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 0.78rem;
+}
+
+.muted-note { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px; }
+
+/* =========================================================
+   HOME DASHBOARD
+   ========================================================= */
+.hero-score-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);
+  border-color: #99f6e4;
+}
+
+.hero-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.eyebrow {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--teal-700);
+}
+
+.hero-score-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 4px 0 6px;
+}
+
+.hero-score-num {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 2.8rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.hero-score-denom {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-right: 4px;
+}
+
+.hero-score-desc {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  max-width: 560px;
+}
+
+.hero-meta-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #ccfbf1;
+}
+
+.meta-tile small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.meta-tile strong {
+  display: block;
+  font-size: 0.94rem;
+  margin-top: 2px;
+}
+
+.score-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.score-table th,
+.score-table td {
+  text-align: left;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.score-table th {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.score-table tr:last-child td { border-bottom: none; }
+
+.home-reminder-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* =========================================================
+   CAPTURE VIEW
+   ========================================================= */
+.capture-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+
+.mode-tab {
+  border: none;
+  background: transparent;
+  padding: 9px 8px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.mode-tab.active {
+  background: #fff;
+  color: var(--teal-700);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.capture-pane { display: none; }
+.capture-pane.active { display: block; }
+
+.camera-viewfinder {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #0f172a;
+  border-radius: 14px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.camera-viewfinder video,
+.camera-viewfinder canvas { width: 100%; height: 100%; object-fit: cover; }
+
+.camera-placeholder { text-align: center; padding: 24px; color: #cbd5e1; z-index: 2; }
+.cam-icon { font-size: 2.3rem; margin-bottom: 8px; }
+.camera-placeholder p { font-size: 0.86rem; line-height: 1.45; margin-bottom: 6px; }
+.camera-placeholder small { font-size: 0.74rem; color: #94a3b8; }
+
+.arch-reticle {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
+.arch-reticle svg { width: 72%; opacity: 0.72; }
+.arch-reticle span {
+  font-size: 0.72rem;
+  color: #99f6e4;
+  background: rgba(15, 23, 42, 0.65);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.camera-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; justify-content: center; }
+
+.upload-dropzone {
+  border: 2px dashed #94a3b8;
+  border-radius: 14px;
+  padding: 46px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  background: #f8fafc;
+}
+
+.upload-dropzone:hover,
+.upload-dropzone.dragover { border-color: var(--teal-600); background: var(--surface-tint); }
+.upload-icon { font-size: 2.4rem; }
+
+.sample-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+.sample-card {
+  text-align: left;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sample-card:hover { border-color: var(--teal-600); background: var(--surface-tint); }
+.sample-card strong { font-size: 0.84rem; }
+.sample-card small { font-size: 0.73rem; color: var(--text-muted); }
+
+.guide-list { margin-top: 10px; padding-left: 18px; font-size: 0.84rem; color: var(--text-muted); line-height: 1.7; }
+
+.ready-preview-wrap { display: flex; align-items: center; gap: 14px; }
+.ready-preview-wrap img { width: 106px; height: 78px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
+.ready-meta { font-size: 0.8rem; color: var(--text-muted); line-height: 1.6; }
+
+.running-row { display: flex; align-items: center; gap: 12px; }
+
+.pulse-ring {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid var(--teal-600);
+  border-top-color: transparent;
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.progress-track { height: 9px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--teal-600), var(--cyan-600)); transition: width 0.25s ease; }
+
+/* =========================================================
+   AI ANALYSIS & SCORE VIEW
+   ========================================================= */
+.empty-state-card { text-align: center; padding: 40px 24px; }
+.empty-state-card p { font-size: 0.86rem; color: var(--text-muted); margin: 8px 0 16px; }
+
+.overlay-toggle-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+
+.overlay-btn {
+  border: none;
+  background: transparent;
+  padding: 8px 6px;
+  border-radius: 7px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.overlay-btn.active { background: #fff; color: var(--teal-700); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08); }
+
+.detection-canvas-wrap { border-radius: 12px; overflow: hidden; background: #0f172a; aspect-ratio: 4 / 3; }
+.detection-canvas-wrap canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+.legend-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 0.76rem; color: var(--text-muted); }
+.legend-row span { display: inline-flex; align-items: center; gap: 5px; }
+.swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.swatch.plaque { background: #facc15; }
+.swatch.stain { background: #ea580c; }
+.swatch.debris { background: #e11d48; }
+.swatch.clean { background: #10b981; }
+
+.score-hero-card { text-align: center; }
+
+.gauge-wrap { position: relative; width: 176px; height: 176px; margin: 4px auto 10px; }
+.score-gauge { width: 100%; height: 100%; transform: rotate(-90deg); }
+.gauge-bg { fill: none; stroke: #e2e8f0; stroke-width: 14; }
+.gauge-arc {
+  fill: none;
+  stroke: var(--teal-600);
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-dasharray: 465;
+  stroke-dashoffset: 465;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s;
+}
+
+.gauge-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.score-number { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 2.5rem; font-weight: 800; line-height: 1; }
+.score-max { font-size: 0.78rem; color: var(--text-muted); }
+.score-summary-text { font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 14px; }
+
+.subscore-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.subscore-pill { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 9px 6px; }
+.subscore-pill small { display: block; font-size: 0.7rem; color: var(--text-muted); }
+.subscore-pill strong { font-size: 0.95rem; }
+
+.interp-mini-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+.interp-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.interp-row.active-tier {
+  border-color: var(--teal-600);
+  background: var(--surface-tint);
+}
+
+.metric-bars { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.mbar-head { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px; }
+.mbar-track { height: 9px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+.mbar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+
+.fill-plaque { background: #eab308; }
+.fill-stain { background: #ea580c; }
+.fill-debris { background: #e11d48; }
+.fill-clean { background: #10b981; }
+
+.zone-findings { margin-top: 14px; display: grid; gap: 7px; }
+.zone-chip {
+  font-size: 0.79rem;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border-left: 3px solid var(--teal-600);
+  display: flex;
+  justify-content: space-between;
+}
+
+.risk-grid { display: grid; gap: 7px; margin-top: 12px; }
+.risk-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #f8fafc;
+  font-size: 0.8rem;
+}
+
+.risk-level { font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.risk-low { background: var(--emerald-100); color: var(--emerald-600); }
+.risk-med { background: var(--amber-100); color: var(--amber-700); }
+.risk-high { background: var(--rose-100); color: var(--rose-600); }
+
+.education-alert {
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  border-left: 4px solid var(--rose-600);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.edu-icon { font-size: 1.25rem; }
+.education-alert strong { font-size: 0.82rem; color: #9f1239; display: block; }
+.education-alert p { font-size: 0.76rem; color: #881337; margin-top: 2px; line-height: 1.4; }
+
+.rec-list { display: flex; flex-direction: column; gap: 9px; }
+.rec-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+}
+
+.rec-icon { font-size: 1.2rem; flex-shrink: 0; }
+.rec-item strong { display: block; font-size: 0.82rem; margin-bottom: 2px; }
+.rec-item p { font-size: 0.77rem; color: var(--text-muted); line-height: 1.45; }
+
+.analysis-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* =========================================================
+   REMINDERS, PROGRESS DASHBOARD & DATABASE
+   ========================================================= */
+.reminder-list { display: flex; flex-direction: column; gap: 9px; }
+
+.reminder-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+}
+
+.rem-info { flex: 1; }
+.rem-info strong { display: block; font-size: 0.82rem; }
+.rem-info small { font-size: 0.73rem; color: var(--text-muted); }
+.rem-actions { display: flex; align-items: center; gap: 8px; }
+
+.toggle-switch {
+  appearance: none;
+  width: 38px;
+  height: 22px;
+  background: #cbd5e1;
+  border-radius: 999px;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.toggle-switch::after {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  transition: transform 0.2s;
+}
+
+.toggle-switch:checked { background: var(--teal-600); }
+.toggle-switch:checked::after { transform: translateX(16px); }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow-card); }
+.kpi-card small { display: block; font-size: 0.74rem; color: var(--text-muted); }
+.kpi-card strong { display: block; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.55rem; margin: 4px 0; }
+.kpi-delta, .kpi-sub { font-size: 0.74rem; font-weight: 600; color: var(--teal-700); }
+
+.chart-box { width: 100%; min-height: 175px; }
+.chart-box.tall { min-height: 215px; }
+.chart-box svg { width: 100%; height: auto; display: block; }
+
+.history-actions { display: flex; gap: 8px; }
+.history-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+}
+
+.history-score-pill {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 0.94rem;
+  flex-shrink: 0;
+}
+
+.history-info { flex: 1; min-width: 0; }
+.history-info strong { display: block; font-size: 0.82rem; }
+.history-info small { display: block; font-size: 0.72rem; color: var(--text-muted); }
+
+/* Database Schema Grid */
+.db-schema-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+}
+
+.db-table-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.db-table-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.db-table-head strong {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.86rem;
+  color: var(--teal-700);
+}
+
+.db-col-list {
+  list-style: none;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.db-col-list li {
+  display: flex;
+  justify-content: space-between;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.db-select {
+  padding: 6px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.db-json-pre {
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 14px;
+  border-radius: 12px;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  overflow-x: auto;
+  max-height: 320px;
+}
+
+/* =========================================================
+   POSSIBLE INFECTION OCCURRENCES
+   ========================================================= */
+.infection-section-card {
+  border-color: #fed7aa;
+  background: linear-gradient(135deg, #ffffff 0%, #fffbeb 100%);
+}
+
+.infection-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.infection-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-left: 4px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.infection-card.inf-high {
+  border-left-color: var(--rose-600);
+  background: #fffafa;
+}
+
+.infection-card.inf-med {
+  border-left-color: #f59e0b;
+  background: #fffdf5;
+}
+
+.infection-card.inf-low {
+  border-left-color: var(--emerald-600);
+}
+
+.infection-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.infection-card-top strong {
+  font-size: 0.88rem;
+  color: var(--text-main);
+}
+
+.inf-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.inf-high .inf-badge { background: var(--rose-100); color: var(--rose-600); }
+.inf-med .inf-badge { background: var(--amber-100); color: var(--amber-700); }
+.inf-low .inf-badge { background: var(--emerald-100); color: var(--emerald-600); }
+
+.inf-pathogen {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--teal-700);
+}
+
+.inf-detail {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+/* =========================================================
+   HUMAN-READABLE DATABASE RECORDS
+   ========================================================= */
+.db-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.db-stat-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow-card);
+}
+
+.db-stat-box small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.db-stat-box strong {
+  display: block;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.35rem;
+  margin-top: 2px;
+}
+
+.db-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.db-tab {
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  padding: 7px 12px;
+  border-radius: 9px;
+  font-size: 0.79rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.db-tab.active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.data-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.81rem;
+  background: #ffffff;
+}
+
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.data-table td.wrap-cell {
+  white-space: normal;
+  min-width: 220px;
+}
+
+.data-table th {
+  background: #f8fafc;
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.data-table tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+/* =========================================================
+   MODALS
+   ========================================================= */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(3px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 100;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 460px;
+  background: #fff;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow-elevated);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  background: #0f172a;
+  color: #fff;
+}
+
+.modal-header h3 { font-size: 0.94rem; }
+.modal-close { background: none; border: none; color: #cbd5e1; font-size: 1rem; cursor: pointer; }
+.modal-body { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+
+/* =========================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================= */
+@media (max-width: 900px) {
+  .two-col-grid,
+  .two-col-grid.wide-left,
+  .sample-grid,
+  .hero-meta-strip,
+  .kpi-grid,
+  .infection-grid,
+  .db-summary-strip,
+  .analysis-actions-row,
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar { padding: 10px 14px; }
+  .content-area { padding: 16px 14px; }
+  .topbar-subtitle { display: none; }
+}
+
+  </style>
+</head>
+<body>
+  <!-- =========================================================
+       AUTHENTICATION & PATIENT ONBOARDING SCREEN
+       ========================================================= -->
+  <section class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="url(#dgAuthGrad)" />
+            <path d="M9.5 13.5C9.5 10.46 11.96 8 15 8h2c3.04 0 5.5 2.46 5.5 5.5v1.4c0 3.7-2.2 7.1-5.6 8.5l-.9.37-.9-.37C11.7 22 9.5 18.6 9.5 14.9v-1.4Z" stroke="#fff" stroke-width="2" />
+            <path d="M12.5 14.5h7M16 11.5v6" stroke="#99F6E4" stroke-width="2" stroke-linecap="round" />
+            <defs>
+              <linearGradient id="dgAuthGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#0D9488" />
+                <stop offset="1" stop-color="#0284C7" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <h1>DentaGuard AI</h1>
+          <p>Smart Denture Hygiene Monitoring System</p>
+        </div>
+      </div>
+
+      <!-- Auth Mode Switcher -->
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab active" data-auth-mode="login" type="button">Email Sign In</button>
+        <button class="auth-tab" data-auth-mode="register" type="button">Create Account</button>
+        <button class="auth-tab" data-auth-mode="guest" type="button">Guest Profile</button>
+      </div>
+
+      <!-- Mode 1: Email Sign In -->
+      <form class="auth-form active" id="loginForm">
+        <label class="field">
+          <span>Email Address</span>
+          <input type="email" id="loginEmail" value="rajeshwari.s@example.com" placeholder="patient@example.com" required />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" id="loginPassword" value="dentaguard123" placeholder="Enter password" required />
+        </label>
+        <p class="auth-hint">Demo account pre-filled with longitudinal hygiene history, or create a new account / guest session.</p>
+        <button class="btn-primary btn-full" type="submit">Sign In to Dashboard</button>
+      </form>
+
+      <!-- Mode 2: Create Account (with Age, Gender, Denture Type, Duration of Use) -->
+      <form class="auth-form" id="registerForm">
+        <div class="field-row">
+          <label class="field">
+            <span>Full Name</span>
+            <input type="text" id="regName" placeholder="e.g., Arjun Mehta" required />
+          </label>
+          <label class="field">
+            <span>Email Address</span>
+            <input type="email" id="regEmail" placeholder="name@example.com" required />
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span>Password</span>
+            <input type="password" id="regPassword" minlength="4" placeholder="Min. 4 characters" required />
+          </label>
+          <label class="field">
+            <span>Age</span>
+            <input type="number" id="regAge" min="18" max="110" value="62" required />
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span>Gender</span>
+            <select id="regGender" required>
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+              <option value="Non-binary">Non-binary</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Duration of Use</span>
+            <select id="regDuration" required>
+              <option value="Less than 6 months">Less than 6 months</option>
+              <option value="6 – 12 months">6 – 12 months</option>
+              <option value="1 – 3 years" selected>1 – 3 years</option>
+              <option value="3 – 5 years">3 – 5 years</option>
+              <option value="5+ years">5+ years</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span>Denture Type</span>
+          <select id="regDentureType" required>
+            <option value="Complete Upper & Lower Acrylic">Complete Upper &amp; Lower Acrylic</option>
+            <option value="Complete Upper Acrylic">Complete Upper Acrylic</option>
+            <option value="Complete Lower Acrylic">Complete Lower Acrylic</option>
+            <option value="Removable Partial Acrylic">Removable Partial Acrylic</option>
+            <option value="Cast Metal Partial Denture">Cast Metal Partial Denture</option>
+            <option value="Implant-Supported Overdenture">Implant-Supported Overdenture</option>
+          </select>
+        </label>
+        <button class="btn-primary btn-full" type="submit">Create Account &amp; Continue</button>
+      </form>
+
+      <!-- Mode 3: Guest Profile (asks Age, Gender, Denture Type, Duration of Use) -->
+      <form class="auth-form" id="guestForm">
+        <label class="field">
+          <span>Display Name (Optional)</span>
+          <input type="text" id="guestName" placeholder="Guest Patient" />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Age</span>
+            <input type="number" id="guestAge" min="18" max="110" value="60" required />
+          </label>
+          <label class="field">
+            <span>Gender</span>
+            <select id="guestGender" required>
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+              <option value="Non-binary">Non-binary</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span>Denture Type</span>
+            <select id="guestDentureType" required>
+              <option value="Complete Upper & Lower Acrylic">Complete Upper &amp; Lower Acrylic</option>
+              <option value="Complete Upper Acrylic">Complete Upper Acrylic</option>
+              <option value="Complete Lower Acrylic">Complete Lower Acrylic</option>
+              <option value="Removable Partial Acrylic">Removable Partial Acrylic</option>
+              <option value="Cast Metal Partial Denture">Cast Metal Partial Denture</option>
+              <option value="Implant-Supported Overdenture">Implant-Supported Overdenture</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Duration of Use</span>
+            <select id="guestDuration" required>
+              <option value="Less than 6 months">Less than 6 months</option>
+              <option value="6 – 12 months">6 – 12 months</option>
+              <option value="1 – 3 years" selected>1 – 3 years</option>
+              <option value="3 – 5 years">3 – 5 years</option>
+              <option value="5+ years">5+ years</option>
+            </select>
+          </label>
+        </div>
+        <button class="btn-primary btn-full" type="submit">Continue as Guest Profile</button>
+      </form>
+
+      <div class="auth-error hidden" id="authErrorBox"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       AUTHENTICATED APPLICATION SHELL
+       ========================================================= -->
+  <div class="app-shell hidden" id="appShell">
+    <!-- Collapsible Left Navigation Column (Opens whenever necessary) -->
+    <aside class="left-drawer" id="leftDrawer" aria-label="Primary Navigation">
+      <div class="drawer-header">
+        <div class="brand-inline">
+          <div class="brand-mark small">
+            <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect width="32" height="32" rx="9" fill="url(#dgNavGrad)" />
+              <path d="M9.5 13.5C9.5 10.46 11.96 8 15 8h2c3.04 0 5.5 2.46 5.5 5.5v1.4c0 3.7-2.2 7.1-5.6 8.5l-.9.37-.9-.37C11.7 22 9.5 18.6 9.5 14.9v-1.4Z" stroke="#fff" stroke-width="2" />
+              <path d="M12.5 14.5h7M16 11.5v6" stroke="#99F6E4" stroke-width="2" stroke-linecap="round" />
+              <defs>
+                <linearGradient id="dgNavGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#0D9488" />
+                  <stop offset="1" stop-color="#0284C7" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div>
+            <strong>DentaGuard AI</strong>
+            <small>Clinical Hygiene Monitor</small>
+          </div>
+        </div>
+        <button class="drawer-close-btn" id="closeDrawerBtn" type="button" aria-label="Collapse menu">✕</button>
+      </div>
+
+      <nav class="drawer-nav">
+        <button class="nav-item active" data-view="home" type="button">
+          <span class="nav-ico">🏠</span>
+          <span>Home Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="capture" type="button">
+          <span class="nav-ico">📷</span>
+          <span>Denture Capture</span>
+        </button>
+        <button class="nav-item" data-view="analysis" type="button">
+          <span class="nav-ico">🔬</span>
+          <span>AI Analysis &amp; Score</span>
+        </button>
+        <button class="nav-item" data-view="reminders" type="button">
+          <span class="nav-ico">⏰</span>
+          <span>Maintenance Reminders</span>
+        </button>
+        <button class="nav-item" data-view="progress" type="button">
+          <span class="nav-ico">📈</span>
+          <span>Progress Tracking</span>
+        </button>
+        <div class="nav-divider"></div>
+        <button class="nav-item" data-view="profile" type="button">
+          <span class="nav-ico">👤</span>
+          <span>Patient Profile</span>
+        </button>
+        <button class="nav-item" data-view="database" type="button">
+          <span class="nav-ico">🗄️</span>
+          <span>Database Structure</span>
+        </button>
+      </nav>
+
+      <div class="drawer-footer">
+        <div class="drawer-user-chip">
+          <div class="avatar-mini" id="drawerAvatar">RS</div>
+          <div class="drawer-user-meta">
+            <strong id="drawerUserName">Patient</strong>
+            <small id="drawerAuthType">Email Account</small>
+          </div>
+        </div>
+        <button class="btn-outline-dark btn-full" id="signOutBtn" type="button">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+
+    <!-- Main Workspace -->
+    <div class="main-workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle-btn" id="toggleDrawerBtn" type="button" aria-label="Open navigation menu" title="Toggle Navigation Column">
+            ☰
+          </button>
+          <div>
+            <div class="topbar-title" id="topbarViewTitle">Home Dashboard</div>
+            <div class="topbar-subtitle" id="topbarPatientMeta">Complete Upper &amp; Lower Acrylic</div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="btn-primary btn-sm" id="topbarNewScanBtn" type="button">+ New Scan</button>
+          <button class="icon-btn" id="topbarBellBtn" type="button" title="Maintenance Reminders">
+            🔔 <span class="badge-count" id="activeAlertCount">3</span>
+          </button>
+          <button class="icon-btn" id="topbarSettingsBtn" type="button" title="AI Engine Settings">⚙️</button>
+        </div>
+      </header>
+
+      <!-- In-App Alert Toast -->
+      <div class="in-app-toast hidden" id="inAppToast" role="status" aria-live="polite">
+        <div class="toast-icon">🔔</div>
+        <div class="toast-body">
+          <strong id="toastTitle">Notification</strong>
+          <p id="toastMessage"></p>
+        </div>
+        <button class="toast-close" id="toastCloseBtn" type="button" aria-label="Dismiss">✕</button>
+      </div>
+
+      <main class="content-area">
+        <!-- =====================================================
+             VIEW 1: HOME DASHBOARD
+             ===================================================== -->
+        <section class="app-view active" id="view-home">
+          <div class="home-hero-grid">
+            <div class="card hero-score-card">
+              <div class="hero-card-top">
+                <div>
+                  <span class="eyebrow">CURRENT HYGIENE SCORE</span>
+                  <div class="hero-score-row">
+                    <span class="hero-score-num" id="homeCurrentScore">—</span>
+                    <span class="hero-score-denom">/ 100</span>
+                    <span class="status-badge" id="homeScoreStatus">—</span>
+                  </div>
+                  <p class="hero-score-desc" id="homeScoreSummary">
+                    Capture a denture image to run a fresh AI cleanliness evaluation.
+                  </p>
+                </div>
+                <button class="btn-primary" id="homeStartScanBtn" type="button">
+                  📷 Capture &amp; Analyze Denture
+                </button>
+              </div>
+              <div class="hero-meta-strip">
+                <div class="meta-tile">
+                  <small>Last Analysis Date</small>
+                  <strong id="homeLastAnalysisDate">—</strong>
+                </div>
+                <div class="meta-tile">
+                  <small>Cleaning Streak</small>
+                  <strong id="homeCleaningStreak">0 Days</strong>
+                </div>
+                <div class="meta-tile">
+                  <small>Denture Type &amp; Duration</small>
+                  <strong id="homeDentureSpec">—</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Clearly Visible Possible Infection Occurrences Card on Home Dashboard -->
+          <div class="card infection-section-card" id="homeInfectionCard">
+            <div class="card-header-row">
+              <div>
+                <h3>⚠️ Possible Infection Occurrences</h3>
+                <p class="muted-note" style="margin:2px 0 0;">Clinical risk screening based on your latest hygiene score, plaque biofilm, and prosthesis wear.</p>
+              </div>
+              <span class="status-badge" id="homeInfectionOverallBadge">—</span>
+            </div>
+            <div class="infection-grid" id="homeInfectionList"></div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header-row">
+                <h3>Score Interpretation Reference</h3>
+                <span class="tag">Clinical Scale</span>
+              </div>
+              <table class="score-table">
+                <thead>
+                  <tr>
+                    <th>Score Range</th>
+                    <th>Status</th>
+                    <th>Clinical Meaning</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>80 – 100</strong></td>
+                    <td><span class="status-badge status-excellent">Excellent</span></td>
+                    <td>Optimal cleanliness; minimal biofilm</td>
+                  </tr>
+                  <tr>
+                    <td><strong>60 – 79</strong></td>
+                    <td><span class="status-badge status-good">Good</span></td>
+                    <td>Acceptable; minor margin brushing advised</td>
+                  </tr>
+                  <tr>
+                    <td><strong>40 – 59</strong></td>
+                    <td><span class="status-badge status-fair">Fair</span></td>
+                    <td>Moderate plaque/stains; deep soak needed</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Below 40</strong></td>
+                    <td><span class="status-badge status-poor">Poor</span></td>
+                    <td>Heavy deposits; stomatitis &amp; odor risk</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card">
+              <div class="card-header-row">
+                <h3>Today's Maintenance Schedule</h3>
+                <button class="inline-link" data-goto-view="reminders" type="button">Manage All</button>
+              </div>
+              <div class="home-reminder-preview" id="homeReminderList"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header-row">
+              <h3>Recent Hygiene Trend</h3>
+              <button class="inline-link" data-goto-view="progress" type="button">Full Progress Dashboard →</button>
+            </div>
+            <div class="chart-box" id="homeQuickChart"></div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             VIEW 2: DENTURE CAPTURE MODULE
+             ===================================================== -->
+        <section class="app-view" id="view-capture">
+          <div class="view-header">
+            <h2>Denture Image Capture</h2>
+            <p>Capture a clear photograph using your device camera or upload an existing image for AI plaque, stain, and debris analysis.</p>
+          </div>
+
+          <div class="two-col-grid wide-left">
+            <div class="card">
+              <div class="capture-mode-tabs">
+                <button class="mode-tab active" data-capture-mode="camera" type="button">📷 Live Camera</button>
+                <button class="mode-tab" data-capture-mode="upload" type="button">🖼️ Upload File</button>
+                <button class="mode-tab" data-capture-mode="samples" type="button">🧪 Sample Specimens</button>
+              </div>
+
+              <!-- Live Camera -->
+              <div class="capture-pane active" id="pane-camera">
+                <div class="camera-viewfinder">
+                  <video id="cameraVideo" autoplay playsinline muted class="hidden"></video>
+                  <canvas id="capturedPreviewCanvas" class="hidden"></canvas>
+                  <div class="camera-placeholder" id="cameraPlaceholder">
+                    <div class="cam-icon">📸</div>
+                    <p>Click <strong>Start Camera</strong> to capture your denture inside the alignment guide.</p>
+                    <small id="cameraStatusNote">Camera runs locally in your browser via WebRTC.</small>
+                  </div>
+                  <div class="arch-reticle" aria-hidden="true">
+                    <svg viewBox="0 0 260 180" fill="none">
+                      <path d="M40 135C40 68 78 28 130 28C182 28 220 68 220 135" stroke="rgba(45,212,191,0.85)" stroke-width="2.5" stroke-dasharray="7 5" />
+                      <path d="M72 132C72 88 96 62 130 62C164 62 188 88 188 132" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" stroke-dasharray="4 4" />
+                    </svg>
+                    <span>Center Denture Arch</span>
+                  </div>
+                </div>
+                <div class="camera-controls">
+                  <button class="btn-secondary" id="startCameraBtn" type="button">Start Camera</button>
+                  <button class="btn-outline-sm hidden" id="switchCameraBtn" type="button">🔄 Flip Camera</button>
+                  <button class="btn-primary hidden" id="snapPhotoBtn" type="button">● Capture Photo</button>
+                  <button class="btn-outline-sm hidden" id="retakePhotoBtn" type="button">↺ Retake</button>
+                </div>
+              </div>
+
+              <!-- File Upload -->
+              <div class="capture-pane" id="pane-upload">
+                <label class="upload-dropzone" id="uploadDropzone">
+                  <input type="file" id="imageFileInput" accept="image/*" capture="environment" hidden />
+                  <div class="upload-icon">📤</div>
+                  <strong>Click to Select or Drag &amp; Drop Denture Photo</strong>
+                  <span>Supports JPG, PNG, WebP</span>
+                </label>
+              </div>
+
+              <!-- Clinical Samples -->
+              <div class="capture-pane" id="pane-samples">
+                <p class="muted-note">Load a synthetic clinical specimen to evaluate the AI analysis &amp; scoring engine:</p>
+                <div class="sample-grid">
+                  <button class="sample-card" data-sample="clean" type="button">
+                    <span class="status-badge status-excellent">Excellent</span>
+                    <strong>Clean Prosthesis</strong>
+                    <small>Minimal biofilm, bright acrylic</small>
+                  </button>
+                  <button class="sample-card" data-sample="moderate" type="button">
+                    <span class="status-badge status-good">Good / Fair</span>
+                    <strong>Plaque &amp; Tea Stains</strong>
+                    <small>Interdental biofilm + staining</small>
+                  </button>
+                  <button class="sample-card" data-sample="heavy" type="button">
+                    <span class="status-badge status-poor">Poor</span>
+                    <strong>Heavy Debris &amp; Plaque</strong>
+                    <small>Dense palatal biofilm &amp; deposits</small>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-stack">
+              <div class="card">
+                <h3>Image Acquisition Tips</h3>
+                <ul class="guide-list">
+                  <li>Shake off excess water droplets before imaging.</li>
+                  <li>Place the denture on a clean, plain matte surface.</li>
+                  <li>Use bright, even room lighting to avoid flash glare.</li>
+                  <li>Capture both the acrylic base and tooth surfaces clearly.</li>
+                </ul>
+              </div>
+
+              <div class="card hidden" id="capturedReadyCard">
+                <div class="card-header-row">
+                  <h3>Captured Image Ready</h3>
+                  <span class="pill pill-teal" id="capturedSourceTag">Camera</span>
+                </div>
+                <div class="ready-preview-wrap">
+                  <img id="readyPreviewImg" alt="Captured denture preview" />
+                  <div class="ready-meta">
+                    <div id="readyImgResolution">Resolution: —</div>
+                    <div>Quality: Verified for AI Analysis</div>
+                  </div>
+                </div>
+                <button class="btn-primary btn-full" id="runAiAnalysisBtn" type="button" style="margin-top:14px;">
+                  Run AI Analysis &amp; Generate Hygiene Score
+                </button>
+              </div>
+
+              <!-- Running Analysis Overlay Box -->
+              <div class="card hidden" id="analysisRunningCard">
+                <div class="running-row">
+                  <div class="pulse-ring"></div>
+                  <div>
+                    <strong id="analysisStatusTitle">Analyzing Denture Surface...</strong>
+                    <p class="muted-note" id="analysisStatusSub" style="margin:2px 0 0;">Detecting plaque biofilm, extrinsic stains, and surface debris</p>
+                  </div>
+                </div>
+                <div class="progress-track" style="margin-top:12px;">
+                  <div class="progress-fill" id="analysisProgressBar" style="width:0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             VIEW 3: AI ANALYSIS, HYGIENE SCORE & RECOMMENDATIONS
+             ===================================================== -->
+        <section class="app-view" id="view-analysis">
+          <div class="view-header">
+            <h2>AI Analysis &amp; Hygiene Score</h2>
+            <p>Quantitative plaque, stain, and debris detection with personalized prosthodontic care guidance.</p>
+          </div>
+
+          <div class="card empty-state-card hidden" id="noAnalysisYetCard">
+            <h3>No Active Scan Loaded</h3>
+            <p>Capture or upload a denture image to view AI surface detection, hygiene score, and tailored recommendations.</p>
+            <button class="btn-primary" data-goto-view="capture" type="button">Go to Denture Capture</button>
+          </div>
+
+          <div id="analysisResultsContainer">
+            <div class="two-col-grid wide-left">
+              <!-- Visual Overlay Card -->
+              <div class="card">
+                <div class="card-header-row">
+                  <h3>AI Surface Detection Map</h3>
+                  <span class="tag" id="analysisConfidenceTag">Confidence: —</span>
+                </div>
+
+                <div class="overlay-toggle-bar">
+                  <button class="overlay-btn active" data-overlay="combined" type="button">All Findings</button>
+                  <button class="overlay-btn" data-overlay="plaque" type="button">Plaque Only</button>
+                  <button class="overlay-btn" data-overlay="stains" type="button">Stains &amp; Debris</button>
+                  <button class="overlay-btn" data-overlay="original" type="button">Original Image</button>
+                </div>
+
+                <div class="detection-canvas-wrap">
+                  <canvas id="detectionOverlayCanvas"></canvas>
+                </div>
+
+                <div class="legend-row">
+                  <span><i class="swatch plaque"></i> Plaque Biofilm</span>
+                  <span><i class="swatch stain"></i> Extrinsic Stains</span>
+                  <span><i class="swatch debris"></i> Surface Debris</span>
+                  <span><i class="swatch clean"></i> Clean Surface</span>
+                </div>
+              </div>
+
+              <!-- Hygiene Score Gauge + Interpretation -->
+              <div class="col-stack">
+                <div class="card score-hero-card">
+                  <div class="gauge-wrap">
+                    <svg class="score-gauge" viewBox="0 0 180 180">
+                      <circle class="gauge-bg" cx="90" cy="90" r="74" />
+                      <circle class="gauge-arc" id="scoreGaugeArc" cx="90" cy="90" r="74" />
+                    </svg>
+                    <div class="gauge-center">
+                      <span class="score-number" id="scoreNumberDisplay">0</span>
+                      <span class="score-max">/ 100</span>
+                    </div>
+                  </div>
+                  <div class="status-badge large" id="scoreStatusBadge">—</div>
+                  <p class="score-summary-text" id="scoreSummaryText"></p>
+
+                  <div class="subscore-row">
+                    <div class="subscore-pill">
+                      <small>Plaque-Free</small>
+                      <strong id="subPlaqueScore">—</strong>
+                    </div>
+                    <div class="subscore-pill">
+                      <small>Stain Control</small>
+                      <strong id="subStainScore">—</strong>
+                    </div>
+                    <div class="subscore-pill">
+                      <small>Debris Clear</small>
+                      <strong id="subDebrisScore">—</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <h3>Score Interpretation</h3>
+                  <div class="interp-mini-grid">
+                    <div class="interp-row" data-tier="Excellent"><span>80 – 100</span><span class="status-badge status-excellent">Excellent</span></div>
+                    <div class="interp-row" data-tier="Good"><span>60 – 79</span><span class="status-badge status-good">Good</span></div>
+                    <div class="interp-row" data-tier="Fair"><span>40 – 59</span><span class="status-badge status-fair">Fair</span></div>
+                    <div class="interp-row" data-tier="Poor"><span>Below 40</span><span class="status-badge status-poor">Poor</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Prominent Possible Infection Occurrences Section in AI Analysis -->
+            <div class="card infection-section-card" style="margin-top:18px;">
+              <div class="card-header-row">
+                <div>
+                  <h3>⚠️ Possible Infection Occurrences</h3>
+                  <p class="muted-note" style="margin:2px 0 0;">Potential oral infections linked to detected biofilm, stains, debris, and prosthesis duration.</p>
+                </div>
+                <span class="tag">Clinical Risk Screening</span>
+              </div>
+              <div class="infection-grid" id="analysisInfectionList"></div>
+            </div>
+
+            <div class="two-col-grid" style="margin-top:18px;">
+              <!-- Surface Coverage & Oral Risks -->
+              <div class="card">
+                <h3>Surface Coverage &amp; Risk Indicators</h3>
+                <div class="metric-bars">
+                  <div class="mbar-item">
+                    <div class="mbar-head"><span>Plaque / Biofilm Deposits</span><strong id="pctPlaque">0%</strong></div>
+                    <div class="mbar-track"><div class="mbar-fill fill-plaque" id="barPlaque"></div></div>
+                  </div>
+                  <div class="mbar-item">
+                    <div class="mbar-head"><span>Extrinsic Stains</span><strong id="pctStains">0%</strong></div>
+                    <div class="mbar-track"><div class="mbar-fill fill-stain" id="barStains"></div></div>
+                  </div>
+                  <div class="mbar-item">
+                    <div class="mbar-head"><span>Loose Surface Debris</span><strong id="pctDebris">0%</strong></div>
+                    <div class="mbar-track"><div class="mbar-fill fill-debris" id="barDebris"></div></div>
+                  </div>
+                  <div class="mbar-item">
+                    <div class="mbar-head"><span>Verified Clean Surface</span><strong id="pctClean">0%</strong></div>
+                    <div class="mbar-track"><div class="mbar-fill fill-clean" id="barClean"></div></div>
+                  </div>
+                </div>
+
+                <div class="zone-findings" id="zoneFindingsList"></div>
+                <div class="risk-grid" id="oralRiskGrid"></div>
+              </div>
+
+              <!-- Personalized Recommendation Engine -->
+              <div class="card">
+                <div class="card-header-row">
+                  <h3>Personalized Recommendations</h3>
+                  <span class="pill pill-teal" id="recDentureTag">Tailored Plan</span>
+                </div>
+                <div class="education-alert hidden" id="educationAlertBox">
+                  <div class="edu-icon">🩺</div>
+                  <div>
+                    <strong>Hygiene Education &amp; Recall Recommended</strong>
+                    <p>Score below 60 indicates persistent biofilm accumulation. Review brushing technique and consider a prosthodontic cleaning checkup.</p>
+                  </div>
+                </div>
+                <div class="rec-list" id="recommendationsList"></div>
+
+                <div class="analysis-actions-row">
+                  <button class="btn-secondary" data-goto-view="capture" type="button">Scan Another Image</button>
+                  <button class="btn-primary" id="saveScanToHistoryBtn" type="button">Save Scan &amp; View Progress</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             VIEW 4: MAINTENANCE REMINDER MODULE
+             ===================================================== -->
+        <section class="app-view" id="view-reminders">
+          <div class="view-header">
+            <h2>Maintenance Reminder Module</h2>
+            <p>Schedule daily rinsing, non-abrasive brushing, and overnight soaking reminders to maintain consistent denture hygiene.</p>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header-row">
+                <h3>Active Care Schedule</h3>
+                <button class="btn-outline-sm" id="testReminderBtn" type="button">Send Test Alert</button>
+              </div>
+              <p class="muted-note">
+                Check off tasks as you complete them today to grow your cleaning streak.
+                <button class="inline-link" id="enableBrowserNotifyBtn" type="button">Enable Browser Notifications</button>
+              </p>
+              <div class="reminder-list" id="reminderList"></div>
+            </div>
+
+            <div class="card">
+              <h3>Add Custom Maintenance Reminder</h3>
+              <form class="form-grid" id="addReminderForm" style="margin-top:12px;">
+                <label class="field">
+                  <span>Reminder Task</span>
+                  <input type="text" id="newReminderLabel" placeholder="e.g., Post-dinner brush & tablet soak" required />
+                </label>
+                <div class="field-row">
+                  <label class="field">
+                    <span>Daily Time</span>
+                    <input type="time" id="newReminderTime" value="13:30" required />
+                  </label>
+                  <label class="field">
+                    <span>Frequency</span>
+                    <select id="newReminderFreq">
+                      <option value="Daily">Daily</option>
+                      <option value="Weekly">Weekly</option>
+                    </select>
+                  </label>
+                </div>
+                <button class="btn-primary" type="submit">+ Schedule Reminder</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             VIEW 5: PROGRESS TRACKING DASHBOARD
+             ===================================================== -->
+        <section class="app-view" id="view-progress">
+          <div class="view-header view-header-row">
+            <div>
+              <h2>Progress Tracking Dashboard</h2>
+              <p>Monitor daily hygiene scores, weekly trends, and monthly improvement over time.</p>
+            </div>
+            <div class="history-actions">
+              <button class="btn-outline-sm" id="exportReportBtn" type="button">Export CSV Report</button>
+              <button class="btn-outline-sm danger" id="resetHistoryBtn" type="button">Reset Demo Data</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <small>Current Hygiene Score</small>
+              <strong id="kpiLatestScore">—</strong>
+              <span class="kpi-delta" id="kpiDelta">—</span>
+            </div>
+            <div class="kpi-card">
+              <small>30-Day Average</small>
+              <strong id="kpiAvgScore">—</strong>
+              <span class="kpi-sub" id="kpiTotalScans">0 scans</span>
+            </div>
+            <div class="kpi-card">
+              <small>Cleaning Streak &amp; Adherence</small>
+              <strong id="kpiStreak">—</strong>
+              <span class="kpi-sub" id="kpiCompliance">0% daily tasks</span>
+            </div>
+          </div>
+
+          <div class="two-col-grid" style="margin-top:18px;">
+            <div class="card">
+              <div class="card-header-row">
+                <h3>Daily Hygiene Scores</h3>
+                <span class="tag">Last 14 Days</span>
+              </div>
+              <div class="chart-box" id="dailyScoresChart"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header-row">
+                <h3>Weekly Trends</h3>
+                <span class="tag">Weekly Averages</span>
+              </div>
+              <div class="chart-box" id="weeklyTrendsChart"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:18px;">
+            <div class="card-header-row">
+              <h3>Monthly Improvement Graph</h3>
+              <span class="tag">30-Day Trajectory</span>
+            </div>
+            <div class="chart-box tall" id="monthlyImprovementChart"></div>
+          </div>
+
+          <div class="card" style="margin-top:18px;">
+            <div class="card-header-row">
+              <h3>Recorded Analysis Log</h3>
+              <span class="tag" id="logCountTag">0 records</span>
+            </div>
+            <div class="history-list" id="historyLogList"></div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             VIEW 6: PATIENT PROFILE
+             ===================================================== -->
+        <section class="app-view" id="view-profile">
+          <div class="view-header">
+            <h2>Patient Profile &amp; Prosthesis Details</h2>
+            <p>Update demographic and denture usage metadata used to personalize hygiene recommendations.</p>
+          </div>
+
+          <div class="card" style="max-width:680px;">
+            <form id="profileEditForm" class="form-grid">
+              <div class="field-row">
+                <label class="field">
+                  <span>Full Name</span>
+                  <input type="text" id="profName" required />
+                </label>
+                <label class="field">
+                  <span>Account Type / Email</span>
+                  <input type="text" id="profEmail" disabled />
+                </label>
+              </div>
+              <div class="field-row">
+                <label class="field">
+                  <span>Age</span>
+                  <input type="number" id="profAge" min="18" max="110" required />
+                </label>
+                <label class="field">
+                  <span>Gender</span>
+                  <select id="profGender">
+                    <option value="Female">Female</option>
+                    <option value="Male">Male</option>
+                    <option value="Non-binary">Non-binary</option>
+                    <option value="Prefer not to say">Prefer not to say</option>
+                  </select>
+                </label>
+              </div>
+              <div class="field-row">
+                <label class="field">
+                  <span>Denture Type</span>
+                  <select id="profDentureType">
+                    <option value="Complete Upper & Lower Acrylic">Complete Upper &amp; Lower Acrylic</option>
+                    <option value="Complete Upper Acrylic">Complete Upper Acrylic</option>
+                    <option value="Complete Lower Acrylic">Complete Lower Acrylic</option>
+                    <option value="Removable Partial Acrylic">Removable Partial Acrylic</option>
+                    <option value="Cast Metal Partial Denture">Cast Metal Partial Denture</option>
+                    <option value="Implant-Supported Overdenture">Implant-Supported Overdenture</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Duration of Use</span>
+                  <select id="profDuration">
+                    <option value="Less than 6 months">Less than 6 months</option>
+                    <option value="6 – 12 months">6 – 12 months</option>
+                    <option value="1 – 3 years">1 – 3 years</option>
+                    <option value="3 – 5 years">3 – 5 years</option>
+                    <option value="5+ years">5+ years</option>
+                  </select>
+                </label>
+              </div>
+              <button class="btn-primary" type="submit">Save Profile Changes</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             VIEW 7: PATIENT RECORDS & DATABASE
+             ===================================================== -->
+        <section class="app-view" id="view-database">
+          <div class="view-header view-header-row">
+            <div>
+              <h2>Patient Records &amp; Database</h2>
+              <p>Organized clinical records for registered patients, denture hygiene scans, plaque metrics, care plans, and reminders.</p>
+            </div>
+            <button class="btn-outline-sm" id="exportDbJsonBtn" type="button">Download Backup</button>
+          </div>
+
+          <div class="db-summary-strip" id="dbSummaryStrip"></div>
+
+          <div class="card">
+            <div class="card-header-row" style="flex-wrap:wrap;">
+              <div class="db-tabs" id="dbRecordTabs">
+                <button class="db-tab active" data-db-table="patient_profiles" type="button">Patient Profiles</button>
+                <button class="db-tab" data-db-table="denture_scans" type="button">Scan History</button>
+                <button class="db-tab" data-db-table="plaque_metrics" type="button">Plaque &amp; Debris</button>
+                <button class="db-tab" data-db-table="recommendations" type="button">Recommendations</button>
+                <button class="db-tab" data-db-table="maintenance_reminders" type="button">Reminders</button>
+              </div>
+              <span class="tag" id="dbRowCountTag">0 records</span>
+            </div>
+            <div class="data-table-wrap" id="dbHumanTableWrap"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal: AI Server Settings -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="settingsModalTitle">AI Analysis Configuration</h3>
+        <button class="modal-close" id="closeSettingsBtn" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>AI Inference Mode</span>
+          <select id="aiServerModeSelect">
+            <option value="local">Built-in Browser Vision Analyzer (Offline Ready)</option>
+            <option value="remote">Custom Remote AI Server Endpoint (POST /analyze)</option>
+          </select>
+        </label>
+        <label class="field hidden" id="remoteEndpointWrap">
+          <span>Remote AI Server URL</span>
+          <input type="url" id="remoteEndpointInput" placeholder="https://api.example.com/v1/denture/analyze" />
+          <small>Sends multipart/form-data image; falls back to local analyzer if unreachable.</small>
+        </label>
+        <button class="btn-primary btn-full" id="saveSettingsBtn" type="button">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+/* === js/store.js === */
+/**
+ * DentaGuard AI - Normalized Client-Side Database & Session Store
+ * Relational Tables:
+ *  - users
+ *  - patient_profiles
+ *  - denture_scans
+ *  - plaque_metrics
+ *  - recommendations
+ *  - maintenance_reminders
+ */
+
+window.DentaStore = (function () {
+  const DB_KEY = 'dentaguard_relational_db_v2';
+
+  function daysAgoIso(days) {
+    const d = new Date();
+    d.setDate(d.getDate() - days);
+    return d.toISOString();
+  }
+
+  function scoreStatus(score) {
+    if (score >= 80) return 'Excellent';
+    if (score >= 60) return 'Good';
+    if (score >= 40) return 'Fair';
+    return 'Poor';
+  }
+
+  function createSeedDb() {
+    const demoUserId = 'usr-demo-01';
+    const demoProfileId = 'prof-demo-01';
+
+    // 14 longitudinal scans spanning 28 days showing realistic clinical improvement
+    const seedPoints = [
+      { daysAgo: 28, score: 38, plaque: 28.4, stain: 17.5, debris: 9.2, source: 'Clinic Baseline' },
+      { daysAgo: 25, score: 44, plaque: 24.1, stain: 15.8, debris: 7.4, source: 'Mobile Camera' },
+      { daysAgo: 22, score: 51, plaque: 20.6, stain: 13.4, debris: 5.9, source: 'Mobile Camera' },
+      { daysAgo: 19, score: 56, plaque: 17.9, stain: 11.8, debris: 4.5, source: 'Mobile Camera' },
+      { daysAgo: 16, score: 62, plaque: 15.2, stain: 10.1, debris: 3.8, source: 'Mobile Camera' },
+      { daysAgo: 13, score: 66, plaque: 13.4, stain: 9.0, debris: 3.1, source: 'Mobile Camera' },
+      { daysAgo: 10, score: 71, plaque: 11.2, stain: 7.9, debris: 2.5, source: 'Mobile Camera' },
+      { daysAgo: 8, score: 75, plaque: 9.6, stain: 6.8, debris: 2.1, source: 'Mobile Camera' },
+      { daysAgo: 6, score: 78, plaque: 8.4, stain: 5.9, debris: 1.7, source: 'Mobile Camera' },
+      { daysAgo: 4, score: 82, plaque: 6.5, stain: 4.8, debris: 1.4, source: 'Mobile Camera' },
+      { daysAgo: 3, score: 84, plaque: 5.8, stain: 4.3, debris: 1.2, source: 'Mobile Camera' },
+      { daysAgo: 2, score: 87, plaque: 4.6, stain: 3.6, debris: 0.9, source: 'Mobile Camera' },
+      { daysAgo: 1, score: 90, plaque: 3.5, stain: 2.8, debris: 0.7, source: 'Mobile Camera' },
+    ];
+
+    const denture_scans = [];
+    const plaque_metrics = [];
+    const recommendations = [];
+
+    seedPoints.forEach((pt, idx) => {
+      const scanId = `scan-${100 + idx}`;
+      const status = scoreStatus(pt.score);
+      denture_scans.push({
+        scan_id: scanId,
+        user_id: demoUserId,
+        hygiene_score: pt.score,
+        status,
+        image_source: pt.source,
+        analyzed_at: daysAgoIso(pt.daysAgo),
+      });
+
+      const cleanPct = Number(Math.max(5, 100 - (pt.plaque + pt.stain + pt.debris)).toFixed(1));
+      plaque_metrics.push({
+        metric_id: `met-${100 + idx}`,
+        scan_id: scanId,
+        plaque_pct: pt.plaque,
+        stain_pct: pt.stain,
+        debris_pct: pt.debris,
+        clean_pct: cleanPct,
+      });
+
+      if (idx === seedPoints.length - 1) {
+        recommendations.push({
+          rec_id: `rec-${100 + idx}`,
+          scan_id: scanId,
+          priority: 'Maintenance',
+          title: 'Continue Soft-Bristle Brushing & Overnight Soak',
+          details: 'Hygiene score is Excellent (90/100). Maintain daily non-abrasive cleaning and overnight soaking.',
+        });
+      }
+    });
+
+    return {
+      session: {
+        activeUserId: null, // Shows Auth screen initially until signed in
+      },
+      settings: {
+        serverMode: 'local',
+        remoteUrl: '',
+      },
+      tables: {
+        users: [
+          {
+            user_id: demoUserId,
+            email: 'rajeshwari.s@example.com',
+            password_hash: 'dentaguard123',
+            auth_type: 'email',
+            created_at: daysAgoIso(30),
+          },
+        ],
+        patient_profiles: [
+          {
+            profile_id: demoProfileId,
+            user_id: demoUserId,
+            full_name: 'Rajeshwari Sharma',
+            age: 64,
+            gender: 'Female',
+            denture_type: 'Complete Upper & Lower Acrylic',
+            duration_of_use: '3 – 5 years',
+            updated_at: daysAgoIso(1),
+          },
+        ],
+        denture_scans,
+        plaque_metrics,
+        recommendations,
+        maintenance_reminders: [
+          {
+            reminder_id: 'rem-1',
+            user_id: demoUserId,
+            task_label: 'Morning Water Rinse & Soft Denture Brush',
+            scheduled_time: '08:00',
+            frequency: 'Daily',
+            enabled: true,
+            completed_today: true,
+          },
+          {
+            reminder_id: 'rem-2',
+            user_id: demoUserId,
+            task_label: 'Post-Meal Running Water Debris Rinse',
+            scheduled_time: '13:30',
+            frequency: 'Daily',
+            enabled: true,
+            completed_today: false,
+          },
+          {
+            reminder_id: 'rem-3',
+            user_id: demoUserId,
+            task_label: 'Nighttime Effervescent Peroxide Tablet Soak',
+            scheduled_time: '21:30',
+            frequency: 'Daily',
+            enabled: true,
+            completed_today: false,
+          },
+          {
+            reminder_id: 'rem-4',
+            user_id: demoUserId,
+            task_label: 'Palate & Oral Mucosa Gentle Brush',
+            scheduled_time: '21:45',
+            frequency: 'Daily',
+            enabled: false,
+            completed_today: false,
+          },
+        ],
+      },
+    };
+  }
+
+  let db = loadDb();
+
+  function loadDb() {
+    try {
+      const raw = localStorage.getItem(DB_KEY);
+      if (!raw) return createSeedDb();
+      const parsed = JSON.parse(raw);
+      if (!parsed.tables || !parsed.tables.users) return createSeedDb();
+      return parsed;
+    } catch {
+      return createSeedDb();
+    }
+  }
+
+  function saveDb() {
+    try {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    } catch (e) {
+      console.warn('Unable to persist DB:', e);
+    }
+  }
+
+  function getActiveUser() {
+    const uid = db.session.activeUserId;
+    if (!uid) return null;
+    return db.tables.users.find((u) => u.user_id === uid) || null;
+  }
+
+  function getActiveProfile() {
+    const uid = db.session.activeUserId;
+    if (!uid) return null;
+    return db.tables.patient_profiles.find((p) => p.user_id === uid) || null;
+  }
+
+  function signInWithEmail(email, password) {
+    const cleanEmail = email.trim().toLowerCase();
+    const user = db.tables.users.find(
+      (u) => u.auth_type === 'email' && u.email.toLowerCase() === cleanEmail && u.password_hash === password
+    );
+    if (!user) {
+      return { ok: false, error: 'Invalid email or password. Try the pre-filled demo credentials or create an account.' };
+    }
+    db.session.activeUserId = user.user_id;
+    saveDb();
+    return { ok: true, user };
+  }
+
+  function registerWithEmail({ name, email, password, age, gender, dentureType, durationOfUse }) {
+    const cleanEmail = email.trim().toLowerCase();
+    const exists = db.tables.users.some((u) => u.email && u.email.toLowerCase() === cleanEmail);
+    if (exists) {
+      return { ok: false, error: 'An account with this email already exists. Please sign in instead.' };
+    }
+
+    const userId = 'usr-' + Date.now();
+    db.tables.users.push({
+      user_id: userId,
+      email: cleanEmail,
+      password_hash: password,
+      auth_type: 'email',
+      created_at: new Date().toISOString(),
+    });
+
+    db.tables.patient_profiles.push({
+      profile_id: 'prof-' + Date.now(),
+      user_id: userId,
+      full_name: name.trim(),
+      age: Number(age),
+      gender,
+      denture_type: dentureType,
+      duration_of_use: durationOfUse,
+      updated_at: new Date().toISOString(),
+    });
+
+    seedDefaultRemindersForUser(userId);
+    db.session.activeUserId = userId;
+    saveDb();
+    return { ok: true };
+  }
+
+  function signInAsGuest({ name, age, gender, dentureType, durationOfUse }) {
+    const userId = 'guest-' + Date.now();
+    db.tables.users.push({
+      user_id: userId,
+      email: null,
+      password_hash: null,
+      auth_type: 'guest',
+      created_at: new Date().toISOString(),
+    });
+
+    db.tables.patient_profiles.push({
+      profile_id: 'prof-' + Date.now(),
+      user_id: userId,
+      full_name: (name && name.trim()) || 'Guest Patient',
+      age: Number(age),
+      gender,
+      denture_type: dentureType,
+      duration_of_use: durationOfUse,
+      updated_at: new Date().toISOString(),
+    });
+
+    seedDefaultRemindersForUser(userId);
+    db.session.activeUserId = userId;
+    saveDb();
+    return { ok: true };
+  }
+
+  function seedDefaultRemindersForUser(userId) {
+    db.tables.maintenance_reminders.push(
+      {
+        reminder_id: 'rem-' + Date.now() + '-1',
+        user_id: userId,
+        task_label: 'Morning Water Rinse & Soft Denture Brush',
+        scheduled_time: '08:00',
+        frequency: 'Daily',
+        enabled: true,
+        completed_today: false,
+      },
+      {
+        reminder_id: 'rem-' + Date.now() + '-2',
+        user_id: userId,
+        task_label: 'Nighttime Effervescent Tablet Soak',
+        scheduled_time: '21:30',
+        frequency: 'Daily',
+        enabled: true,
+        completed_today: false,
+      }
+    );
+  }
+
+  function signOut() {
+    db.session.activeUserId = null;
+    saveDb();
+  }
+
+  function updateProfile(patch) {
+    const profile = getActiveProfile();
+    if (!profile) return;
+    Object.assign(profile, patch, { updated_at: new Date().toISOString() });
+    saveDb();
+  }
+
+  function getUserScans() {
+    const uid = db.session.activeUserId;
+    if (!uid) return [];
+    const scans = db.tables.denture_scans.filter((s) => s.user_id === uid);
+    return scans.map((s) => {
+      const m = db.tables.plaque_metrics.find((pm) => pm.scan_id === s.scan_id) || {
+        plaque_pct: 0,
+        stain_pct: 0,
+        debris_pct: 0,
+        clean_pct: 100,
+      };
+      return {
+        ...s,
+        plaquePct: m.plaque_pct,
+        stainPct: m.stain_pct,
+        debrisPct: m.debris_pct,
+        cleanPct: m.clean_pct,
+      };
+    });
+  }
+
+  function addScan(analysis, source) {
+    const uid = db.session.activeUserId;
+    if (!uid) return null;
+    const scanId = 'scan-' + Date.now();
+    const scanRow = {
+      scan_id: scanId,
+      user_id: uid,
+      hygiene_score: analysis.hygieneScore,
+      status: analysis.status,
+      image_source: source || 'Camera',
+      analyzed_at: new Date().toISOString(),
+    };
+    db.tables.denture_scans.push(scanRow);
+
+    db.tables.plaque_metrics.push({
+      metric_id: 'met-' + Date.now(),
+      scan_id: scanId,
+      plaque_pct: analysis.plaquePct,
+      stain_pct: analysis.stainPct,
+      debris_pct: analysis.debrisPct,
+      clean_pct: analysis.cleanPct,
+    });
+
+    analysis.recommendations.forEach((rec, idx) => {
+      db.tables.recommendations.push({
+        rec_id: `rec-${Date.now()}-${idx}`,
+        scan_id: scanId,
+        priority: analysis.hygieneScore < 60 ? 'High' : 'Standard',
+        title: rec.title,
+        details: rec.text,
+      });
+    });
+
+    saveDb();
+    return scanRow;
+  }
+
+  function getUserReminders() {
+    const uid = db.session.activeUserId;
+    if (!uid) return [];
+    return db.tables.maintenance_reminders.filter((r) => r.user_id === uid);
+  }
+
+  function addReminder(label, time, frequency) {
+    const uid = db.session.activeUserId;
+    if (!uid) return;
+    db.tables.maintenance_reminders.push({
+      reminder_id: 'rem-' + Date.now(),
+      user_id: uid,
+      task_label: label,
+      scheduled_time: time,
+      frequency: frequency || 'Daily',
+      enabled: true,
+      completed_today: false,
+    });
+    saveDb();
+  }
+
+  function toggleReminderEnabled(reminderId, enabled) {
+    const r = db.tables.maintenance_reminders.find((x) => x.reminder_id === reminderId);
+    if (r) {
+      r.enabled = enabled;
+      saveDb();
+    }
+  }
+
+  function toggleReminderDone(reminderId) {
+    const r = db.tables.maintenance_reminders.find((x) => x.reminder_id === reminderId);
+    if (r) {
+      r.completed_today = !r.completed_today;
+      saveDb();
+    }
+  }
+
+  function deleteReminder(reminderId) {
+    db.tables.maintenance_reminders = db.tables.maintenance_reminders.filter((x) => x.reminder_id !== reminderId);
+    saveDb();
+  }
+
+  function getSettings() {
+    return db.settings;
+  }
+
+  function updateSettings(patch) {
+    db.settings = { ...db.settings, ...patch };
+    saveDb();
+  }
+
+  function resetDemoDatabase() {
+    const activeId = db.session.activeUserId;
+    db = createSeedDb();
+    db.session.activeUserId = activeId && db.tables.users.some((u) => u.user_id === activeId)
+      ? activeId
+      : 'usr-demo-01';
+    saveDb();
+  }
+
+  function getDatabaseTables() {
+    return db.tables;
+  }
+
+  function getSchemaDefinition() {
+    return [
+      {
+        table: 'users',
+        pk: 'user_id',
+        cols: [
+          ['user_id', 'VARCHAR PK'],
+          ['email', 'VARCHAR NULL'],
+          ['password_hash', 'VARCHAR NULL'],
+          ['auth_type', 'ENUM(email, guest)'],
+          ['created_at', 'TIMESTAMP'],
+        ],
+      },
+      {
+        table: 'patient_profiles',
+        pk: 'profile_id',
+        cols: [
+          ['profile_id', 'VARCHAR PK'],
+          ['user_id', 'VARCHAR FK'],
+          ['full_name', 'VARCHAR'],
+          ['age', 'INTEGER'],
+          ['gender', 'VARCHAR'],
+          ['denture_type', 'VARCHAR'],
+          ['duration_of_use', 'VARCHAR'],
+        ],
+      },
+      {
+        table: 'denture_scans',
+        pk: 'scan_id',
+        cols: [
+          ['scan_id', 'VARCHAR PK'],
+          ['user_id', 'VARCHAR FK'],
+          ['hygiene_score', 'INTEGER (0-100)'],
+          ['status', 'ENUM(Excellent..Poor)'],
+          ['image_source', 'VARCHAR'],
+          ['analyzed_at', 'TIMESTAMP'],
+        ],
+      },
+      {
+        table: 'plaque_metrics',
+        pk: 'metric_id',
+        cols: [
+          ['metric_id', 'VARCHAR PK'],
+          ['scan_id', 'VARCHAR FK'],
+          ['plaque_pct', 'DECIMAL(5,1)'],
+          ['stain_pct', 'DECIMAL(5,1)'],
+          ['debris_pct', 'DECIMAL(5,1)'],
+          ['clean_pct', 'DECIMAL(5,1)'],
+        ],
+      },
+      {
+        table: 'recommendations',
+        pk: 'rec_id',
+        cols: [
+          ['rec_id', 'VARCHAR PK'],
+          ['scan_id', 'VARCHAR FK'],
+          ['priority', 'VARCHAR'],
+          ['title', 'VARCHAR'],
+          ['details', 'TEXT'],
+        ],
+      },
+      {
+        table: 'maintenance_reminders',
+        pk: 'reminder_id',
+        cols: [
+          ['reminder_id', 'VARCHAR PK'],
+          ['user_id', 'VARCHAR FK'],
+          ['task_label', 'VARCHAR'],
+          ['scheduled_time', 'TIME'],
+          ['frequency', 'VARCHAR'],
+          ['enabled', 'BOOLEAN'],
+          ['completed_today', 'BOOLEAN'],
+        ],
+      },
+    ];
+  }
+
+  function exportCsv() {
+    const profile = getActiveProfile();
+    const scans = getUserScans();
+    const headers = ['Analyzed At', 'Patient Name', 'Age', 'Gender', 'Denture Type', 'Duration of Use', 'Hygiene Score', 'Status', 'Plaque %', 'Stains %', 'Debris %', 'Source'];
+    const rows = scans.map((s) => [
+      new Date(s.analyzed_at).toLocaleString(),
+      `"${profile ? profile.full_name : ''}"`,
+      profile ? profile.age : '',
+      profile ? profile.gender : '',
+      `"${profile ? profile.denture_type : ''}"`,
+      `"${profile ? profile.duration_of_use : ''}"`,
+      s.hygiene_score,
+      s.status,
+      s.plaquePct,
+      s.stainPct,
+      s.debrisPct,
+      `"${s.image_source}"`,
+    ]);
+    return [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+  }
+
+  return {
+    getActiveUser,
+    getActiveProfile,
+    signInWithEmail,
+    registerWithEmail,
+    signInAsGuest,
+    signOut,
+    updateProfile,
+    getUserScans,
+    addScan,
+    getUserReminders,
+    addReminder,
+    toggleReminderEnabled,
+    toggleReminderDone,
+    deleteReminder,
+    getSettings,
+    updateSettings,
+    resetDemoDatabase,
+    getDatabaseTables,
+    getSchemaDefinition,
+    exportCsv,
+    scoreStatus,
+  };
+})();
+
+
+/* === js/analyzer.js === */
+/**
+ * DentaGuard AI - Vision Analyzer, Score Interpreter & Recommendation Engine
+ * Score Interpretation:
+ *  80-100 : Excellent
+ *  60-79  : Good
+ *  40-59  : Fair
+ *  < 40   : Poor
+ */
+
+window.DentaAnalyzer = (function () {
+  const ANALYSIS_W = 320;
+  const ANALYSIS_H = 240;
+
+  function rgbToHsv(r, g, b) {
+    const rn = r / 255;
+    const gn = g / 255;
+    const bn = b / 255;
+    const max = Math.max(rn, gn, bn);
+    const min = Math.min(rn, gn, bn);
+    const d = max - min;
+
+    let h = 0;
+    if (d !== 0) {
+      if (max === rn) h = ((gn - bn) / d) % 6;
+      else if (max === gn) h = (bn - rn) / d + 2;
+      else h = (rn - gn) / d + 4;
+      h *= 60;
+      if (h < 0) h += 360;
+    }
+    const s = max === 0 ? 0 : d / max;
+    return { h, s, v: max };
+  }
+
+  function interpretScore(score) {
+    if (score >= 80) {
+      return {
+        status: 'Excellent',
+        statusClass: 'status-excellent',
+        summary: 'Optimal denture cleanliness with minimal microbial biofilm. Continue current cleaning and overnight soaking routine.',
+      };
+    }
+    if (score >= 60) {
+      return {
+        status: 'Good',
+        statusClass: 'status-good',
+        summary: 'Acceptable hygiene overall, with mild localized plaque or staining in interdental grooves. Improve targeted brushing.',
+      };
+    }
+    if (score >= 40) {
+      return {
+        status: 'Fair',
+        statusClass: 'status-fair',
+        summary: 'Moderate biofilm accumulation and surface discoloration detected. Effervescent soaking and thorough margin brushing needed.',
+      };
+    }
+    return {
+      status: 'Poor',
+      statusClass: 'status-poor',
+      summary: 'Heavy plaque biofilm and surface debris detected. Elevated risk of denture stomatitis and oral malodour; immediate deep cleaning advised.',
+    };
+  }
+
+  function generateSampleDenture(tier) {
+    const w = 640;
+    const h = 480;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+
+    const bgGrad = ctx.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, 380);
+    bgGrad.addColorStop(0, '#e2e8f0');
+    bgGrad.addColorStop(1, '#cbd5e1');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+    ctx.beginPath();
+    ctx.ellipse(w / 2, h / 2 + 22, 188, 152, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    const acrylicGrad = ctx.createRadialGradient(w / 2, h / 2 + 10, 20, w / 2, h / 2, 185);
+    acrylicGrad.addColorStop(0, '#f49ca8');
+    acrylicGrad.addColorStop(0.65, '#ea7b8d');
+    acrylicGrad.addColorStop(1, '#d45d72');
+
+    ctx.fillStyle = acrylicGrad;
+    ctx.beginPath();
+    ctx.moveTo(152, 345);
+    ctx.bezierCurveTo(135, 175, 215, 84, 320, 84);
+    ctx.bezierCurveTo(425, 84, 505, 175, 488, 345);
+    ctx.bezierCurveTo(455, 368, 412, 355, 392, 318);
+    ctx.bezierCurveTo(372, 278, 350, 240, 320, 240);
+    ctx.bezierCurveTo(290, 240, 268, 278, 248, 318);
+    ctx.bezierCurveTo(228, 355, 185, 368, 152, 345);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(180, 58, 82, 0.25)';
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 4; i++) {
+      const y = 165 + i * 16;
+      ctx.beginPath();
+      ctx.moveTo(265, y);
+      ctx.quadraticCurveTo(320, y - 8, 375, y);
+      ctx.stroke();
+    }
+
+    const toothCount = 12;
+    const teethCoords = [];
+    for (let i = 0; i < toothCount; i++) {
+      const t = i / (toothCount - 1);
+      const angle = Math.PI * (0.14 + t * 0.72);
+      const cx = w / 2 - Math.cos(angle) * 148;
+      const cy = 278 - Math.sin(angle) * 136;
+      const toothW = i >= 4 && i <= 7 ? 26 : 30;
+      const toothH = i >= 4 && i <= 7 ? 32 : 27;
+      teethCoords.push({ cx, cy, angle, toothW, toothH, i });
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle - Math.PI / 2);
+      const tGrad = ctx.createLinearGradient(0, -toothH / 2, 0, toothH / 2);
+      tGrad.addColorStop(0, '#fffdf7');
+      tGrad.addColorStop(0.7, '#f8f2e4');
+      tGrad.addColorStop(1, '#e8dcc4');
+      ctx.fillStyle = tGrad;
+      ctx.strokeStyle = '#d6c7ad';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(-toothW / 2, -toothH / 2, toothW, toothH, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    let seed = tier === 'clean' ? 11 : tier === 'moderate' ? 47 : 93;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    };
+
+    if (tier === 'clean') {
+      for (let k = 0; k < 5; k++) {
+        const tc = teethCoords[k < 3 ? 1 : 10];
+        ctx.fillStyle = 'rgba(232, 206, 98, 0.35)';
+        ctx.beginPath();
+        ctx.arc(tc.cx + (rand() - 0.5) * 14, tc.cy + (rand() - 0.5) * 14, 3 + rand() * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (tier === 'moderate') {
+      teethCoords.forEach((tc, idx) => {
+        if (idx % 2 === 0 || idx < 3 || idx > 8) {
+          for (let p = 0; p < 5; p++) {
+            ctx.fillStyle = 'rgba(225, 190, 52, 0.72)';
+            ctx.beginPath();
+            ctx.ellipse(tc.cx + (rand() - 0.5) * 20, tc.cy + 8 + (rand() - 0.5) * 10, 6 + rand() * 6, 4 + rand() * 4, rand() * Math.PI, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      });
+      for (let s = 0; s < 26; s++) {
+        const tc = teethCoords[Math.floor(rand() * teethCoords.length)];
+        ctx.fillStyle = 'rgba(138, 75, 28, 0.68)';
+        ctx.beginPath();
+        ctx.ellipse(tc.cx + (rand() - 0.5) * 22, tc.cy + (rand() - 0.5) * 18, 4 + rand() * 6, 3 + rand() * 4, rand() * Math.PI, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let d = 0; d < 12; d++) {
+        ctx.fillStyle = 'rgba(255, 250, 232, 0.85)';
+        ctx.beginPath();
+        ctx.arc(230 + rand() * 180, 150 + rand() * 95, 2.5 + rand() * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      teethCoords.forEach((tc) => {
+        for (let p = 0; p < 10; p++) {
+          ctx.fillStyle = 'rgba(222, 182, 34, 0.86)';
+          ctx.beginPath();
+          ctx.ellipse(tc.cx + (rand() - 0.5) * 26, tc.cy + (rand() - 0.5) * 24, 8 + rand() * 8, 5 + rand() * 6, rand() * Math.PI, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+      for (let p = 0; p < 34; p++) {
+        ctx.fillStyle = 'rgba(218, 178, 42, 0.76)';
+        ctx.beginPath();
+        ctx.ellipse(195 + rand() * 250, 135 + rand() * 155, 11 + rand() * 14, 7 + rand() * 10, rand() * Math.PI, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let s = 0; s < 54; s++) {
+        const tc = teethCoords[Math.floor(rand() * teethCoords.length)];
+        ctx.fillStyle = 'rgba(112, 54, 18, 0.84)';
+        ctx.beginPath();
+        ctx.ellipse(tc.cx + (rand() - 0.5) * 26, tc.cy + (rand() - 0.5) * 24, 5 + rand() * 8, 4 + rand() * 5, rand() * Math.PI, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let d = 0; d < 40; d++) {
+        ctx.fillStyle = 'rgba(255, 248, 215, 0.94)';
+        ctx.beginPath();
+        ctx.ellipse(185 + rand() * 270, 135 + rand() * 180, 4 + rand() * 5, 3 + rand() * 4, rand() * Math.PI, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    return canvas.toDataURL('image/png');
+  }
+
+  async function analyzeDentureImage(imgElement, options = {}) {
+    if (options.serverMode === 'remote' && options.remoteUrl) {
+      try {
+        const remote = await tryRemoteInference(imgElement, options.remoteUrl);
+        if (remote) return remote;
+      } catch (err) {
+        console.warn('Remote AI server unreachable, falling back to local analyzer:', err.message);
+      }
+    }
+
+    const workCanvas = document.createElement('canvas');
+    workCanvas.width = ANALYSIS_W;
+    workCanvas.height = ANALYSIS_H;
+    const ctx = workCanvas.getContext('2d');
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(0, 0, ANALYSIS_W, ANALYSIS_H);
+
+    const scale = Math.min(ANALYSIS_W / imgElement.width, ANALYSIS_H / imgElement.height);
+    const drawW = imgElement.width * scale;
+    const drawH = imgElement.height * scale;
+    ctx.drawImage(imgElement, (ANALYSIS_W - drawW) / 2, (ANALYSIS_H - drawH) / 2, drawW, drawH);
+
+    const imgData = ctx.getImageData(0, 0, ANALYSIS_W, ANALYSIS_H);
+    const data = imgData.data;
+    const totalPixels = ANALYSIS_W * ANALYSIS_H;
+    const classMap = new Uint8Array(totalPixels);
+
+    let denturePixelCount = 0;
+    let plaqueCount = 0;
+    let stainCount = 0;
+    let debrisCount = 0;
+
+    const zones = {
+      anterior: { total: 0, issues: 0 },
+      palatal: { total: 0, issues: 0 },
+      posterior: { total: 0, issues: 0 },
+    };
+
+    for (let y = 0; y < ANALYSIS_H; y++) {
+      for (let x = 0; x < ANALYSIS_W; x++) {
+        const idx = y * ANALYSIS_W + x;
+        const p = idx * 4;
+        const r = data[p];
+        const g = data[p + 1];
+        const b = data[p + 2];
+        const { h, s, v } = rgbToHsv(r, g, b);
+
+        const isNeutralTray = s < 0.11 && v > 0.58 && v < 0.91 && Math.abs(r - b) < 18;
+        const isVeryDarkEdge = v < 0.12;
+        if (isNeutralTray || isVeryDarkEdge) {
+          classMap[idx] = 0;
+          continue;
+        }
+
+        denturePixelCount++;
+        const nx = x / ANALYSIS_W;
+        const ny = y / ANALYSIS_H;
+        const zoneKey = ny < 0.42 ? 'anterior' : nx > 0.34 && nx < 0.66 && ny >= 0.42 && ny < 0.72 ? 'palatal' : 'posterior';
+        zones[zoneKey].total++;
+
+        const isStain = h >= 10 && h <= 42 && s >= 0.32 && v >= 0.16 && v <= 0.62 && r > g + 16 && g > b + 10;
+        const isPlaque = !isStain && h >= 34 && h <= 72 && s >= 0.24 && v >= 0.52 && r > 150 && g > 130 && r - b > 35;
+        const isDebris = !isStain && !isPlaque && h >= 32 && h <= 62 && s >= 0.12 && s < 0.24 && v > 0.88 && r > 235 && g > 230 && b < 225;
+
+        if (isStain) {
+          classMap[idx] = 3;
+          stainCount++;
+          zones[zoneKey].issues++;
+        } else if (isPlaque) {
+          classMap[idx] = 2;
+          plaqueCount++;
+          zones[zoneKey].issues++;
+        } else if (isDebris) {
+          classMap[idx] = 4;
+          debrisCount++;
+          zones[zoneKey].issues++;
+        } else {
+          classMap[idx] = 1;
+        }
+      }
+    }
+
+    if (denturePixelCount < 250) denturePixelCount = totalPixels;
+
+    const plaquePct = Number(Math.min(68, (plaqueCount / denturePixelCount) * 100 * 1.35).toFixed(1));
+    const stainPct = Number(Math.min(55, (stainCount / denturePixelCount) * 100 * 1.45).toFixed(1));
+    const debrisPct = Number(Math.min(40, (debrisCount / denturePixelCount) * 100 * 2.1).toFixed(1));
+    const cleanPct = Number(Math.max(4, 100 - Math.min(96, plaquePct + stainPct + debrisPct)).toFixed(1));
+
+    const penalty = plaquePct * 1.5 + stainPct * 1.2 + debrisPct * 1.4;
+    const hygieneScore = Math.max(12, Math.min(99, Math.round(100 - penalty)));
+    const interp = interpretScore(hygieneScore);
+
+    const confidence = Number((92.6 + Math.min(6.2, denturePixelCount / 12000)).toFixed(1));
+
+    const zoneFindings = [
+      { name: 'Anterior Teeth & Gingival Margin', pct: zones.anterior.total ? Math.round((zones.anterior.issues / zones.anterior.total) * 100) : 0 },
+      { name: 'Palatal / Tissue-Bearing Surface', pct: zones.palatal.total ? Math.round((zones.palatal.issues / zones.palatal.total) * 100) : 0 },
+      { name: 'Posterior Occlusal & Flange Area', pct: zones.posterior.total ? Math.round((zones.posterior.issues / zones.posterior.total) * 100) : 0 },
+    ];
+
+    const risks = computeOralRisks(hygieneScore, plaquePct, stainPct, debrisPct);
+    const infections = computeInfectionOccurrences(
+      hygieneScore,
+      plaquePct,
+      stainPct,
+      debrisPct,
+      options.dentureType || 'Removable Denture',
+      options.durationOfUse || '1 – 3 years'
+    );
+    const recommendations = buildRecommendations({
+      hygieneScore,
+      plaquePct,
+      stainPct,
+      debrisPct,
+      dentureType: options.dentureType || 'Removable Denture',
+      durationOfUse: options.durationOfUse || '1 – 3 years',
+    });
+
+    return {
+      sourceCanvas: workCanvas,
+      classMap,
+      width: ANALYSIS_W,
+      height: ANALYSIS_H,
+      confidence,
+      plaquePct,
+      stainPct,
+      debrisPct,
+      cleanPct,
+      hygieneScore,
+      status: interp.status,
+      statusClass: interp.statusClass,
+      summary: interp.summary,
+      subscores: {
+        plaqueFree: Math.max(5, Math.round(100 - plaquePct * 2.1)),
+        stainControl: Math.max(5, Math.round(100 - stainPct * 2.2)),
+        debrisClear: Math.max(10, Math.round(100 - debrisPct * 2.8)),
+      },
+      zoneFindings,
+      risks,
+      infections,
+      recommendations,
+    };
+  }
+
+  function renderDetectionOverlay(targetCanvas, analysis, mode = 'combined') {
+    targetCanvas.width = analysis.width;
+    targetCanvas.height = analysis.height;
+    const ctx = targetCanvas.getContext('2d');
+    ctx.drawImage(analysis.sourceCanvas, 0, 0);
+    if (mode === 'original') return;
+
+    const imgData = ctx.getImageData(0, 0, analysis.width, analysis.height);
+    const pixels = imgData.data;
+    const map = analysis.classMap;
+
+    for (let i = 0; i < map.length; i++) {
+      const cls = map[i];
+      const p = i * 4;
+      if (cls === 2 && (mode === 'combined' || mode === 'plaque')) {
+        pixels[p] = Math.min(255, pixels[p] * 0.45 + 250 * 0.55);
+        pixels[p + 1] = Math.min(255, pixels[p + 1] * 0.45 + 204 * 0.55);
+        pixels[p + 2] = Math.min(255, pixels[p + 2] * 0.45 + 21 * 0.55);
+      } else if (cls === 3 && (mode === 'combined' || mode === 'stains')) {
+        pixels[p] = Math.min(255, pixels[p] * 0.4 + 234 * 0.6);
+        pixels[p + 1] = Math.min(255, pixels[p + 1] * 0.4 + 88 * 0.6);
+        pixels[p + 2] = Math.min(255, pixels[p + 2] * 0.4 + 12 * 0.6);
+      } else if (cls === 4 && (mode === 'combined' || mode === 'stains')) {
+        pixels[p] = Math.min(255, pixels[p] * 0.35 + 225 * 0.65);
+        pixels[p + 1] = Math.min(255, pixels[p + 1] * 0.35 + 29 * 0.65);
+        pixels[p + 2] = Math.min(255, pixels[p + 2] * 0.35 + 72 * 0.65);
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  function computeOralRisks(score, plaquePct, stainPct, debrisPct) {
+    const stomatitis =
+      score < 40 || plaquePct > 15 ? { label: 'High Risk', cls: 'risk-high' } :
+      score < 80 || plaquePct > 6 ? { label: 'Moderate', cls: 'risk-med' } :
+      { label: 'Low Risk', cls: 'risk-low' };
+
+    const malodour =
+      debrisPct > 6 || score < 50 ? { label: 'Elevated', cls: 'risk-high' } :
+      debrisPct > 2 || stainPct > 8 ? { label: 'Moderate', cls: 'risk-med' } :
+      { label: 'Low Risk', cls: 'risk-low' };
+
+    const candida =
+      score < 50 ? { label: 'High Risk', cls: 'risk-high' } :
+      score < 80 ? { label: 'Monitor', cls: 'risk-med' } :
+      { label: 'Controlled', cls: 'risk-low' };
+
+    return [
+      { name: 'Denture Stomatitis Risk', ...stomatitis },
+      { name: 'Halitosis / Malodour Risk', ...malodour },
+      { name: 'Candida Biofilm Colonization', ...candida },
+    ];
+  }
+
+  function computeInfectionOccurrences(score, plaquePct, stainPct, debrisPct, dentureType, durationOfUse) {
+    const longWear = durationOfUse === '3 – 5 years' || durationOfUse === '5+ years';
+    const isImplant = (dentureType || '').toLowerCase().includes('implant');
+
+    const stomatitisLevel =
+      score < 55 || plaquePct > 14 ? 'High Risk' :
+      score < 80 || plaquePct > 6 ? 'Moderate Risk' :
+      'Low Risk';
+
+    const candidiasisLevel =
+      score < 50 || plaquePct > 16 ? 'High Risk' :
+      score < 78 || (longWear && plaquePct > 7) ? 'Moderate Risk' :
+      'Low Risk';
+
+    const cheilitisLevel =
+      score < 45 || (plaquePct > 15 && debrisPct > 5) ? 'High Risk' :
+      score < 70 || debrisPct > 3 ? 'Moderate Risk' :
+      'Low Risk';
+
+    const bacterialLevel =
+      debrisPct > 5 || score < 55 ? 'High Risk' :
+      debrisPct > 2 || stainPct > 8 ? 'Moderate Risk' :
+      'Low Risk';
+
+    const levelCls = (lvl) =>
+      lvl === 'High Risk' ? 'inf-high' : lvl === 'Moderate Risk' ? 'inf-med' : 'inf-low';
+
+    return [
+      {
+        name: 'Denture Stomatitis',
+        pathogen: 'Fungal / Microbial Palatal Inflammation',
+        level: stomatitisLevel,
+        cls: levelCls(stomatitisLevel),
+        trigger: `Plaque biofilm (${plaquePct}%) on tissue-bearing acrylic surface`,
+        symptoms: 'Redness, swelling, or burning sensation on the palate beneath the denture.',
+      },
+      {
+        name: 'Oral Candidiasis (Thrush)',
+        pathogen: 'Candida albicans Overgrowth',
+        level: candidiasisLevel,
+        cls: levelCls(candidiasisLevel),
+        trigger: longWear ? `Prolonged prosthesis use (${durationOfUse}) + retained biofilm` : 'Biofilm accumulation & overnight moisture retention',
+        symptoms: 'Creamy white patches on gums/palate, soreness, or altered taste.',
+      },
+      {
+        name: 'Angular Cheilitis',
+        pathogen: 'Mixed Fungal & Bacterial Infection',
+        level: cheilitisLevel,
+        cls: levelCls(cheilitisLevel),
+        trigger: 'Saliva pooling and microbial spread to mouth corners',
+        symptoms: 'Painful cracking, redness, or crusting at the corners of the lips.',
+      },
+      {
+        name: isImplant ? 'Peri-Implant Mucositis & Halitosis' : 'Bacterial Biofilm & Gingival Irritation',
+        pathogen: 'Anaerobic Oral Flora & Food Debris',
+        level: bacterialLevel,
+        cls: levelCls(bacterialLevel),
+        trigger: `Trapped surface debris (${debrisPct}%) and stains (${stainPct}%)`,
+        symptoms: 'Persistent malodour, gum tenderness, or localized sore spots.',
+      },
+    ];
+  }
+
+  function buildRecommendations({ hygieneScore, plaquePct, stainPct, debrisPct, dentureType, durationOfUse }) {
+    const recs = [];
+
+    if (plaquePct > 6 || hygieneScore < 80) {
+      recs.push({
+        icon: '🪥',
+        title: 'Targeted Soft-Bristle Denture Brushing',
+        text: `Brush the tissue-bearing palatal surface and interdental spaces of your ${dentureType} with a soft denture brush and non-abrasive cleanser. Avoid regular toothpaste to prevent micro-scratches.`,
+      });
+    }
+
+    if (stainPct > 4 || hygieneScore < 75) {
+      recs.push({
+        icon: '🫧',
+        title: 'Effervescent Alkaline Peroxide Soak',
+        text: 'Immerse for 15–20 minutes daily in lukewarm water with a denture cleansing tablet to break down tea/coffee stains and microbial biofilm.',
+      });
+    }
+
+    if (debrisPct > 2.5) {
+      recs.push({
+        icon: '💧',
+        title: 'Post-Meal Running Water Rinse',
+        text: 'Rinse your prosthesis thoroughly under cool running water over a water-filled basin after meals to flush out loose food debris.',
+      });
+    }
+
+    if (durationOfUse === '3 – 5 years' || durationOfUse === '5+ years') {
+      recs.push({
+        icon: '🔍',
+        title: `Prosthesis Wear Check (${durationOfUse})`,
+        text: 'Acrylic bases worn for over 3 years develop micro-porosities that trap plaque. Schedule periodic professional polishing and fit evaluation.',
+      });
+    }
+
+    recs.push({
+      icon: '🌙',
+      title: 'Overnight Removal & Oral Mucosa Care',
+      text: 'Remove dentures for 6–8 hours during sleep, gently brush your gums and palate, and store the prosthesis submerged in clean water.',
+    });
+
+    if (hygieneScore < 60) {
+      recs.push({
+        icon: '🩺',
+        title: 'Professional Ultrasonic Recall Recommended',
+        text: 'Persistent low scores (< 60) indicate stubborn deposits. Book a prosthodontic visit for ultrasonic cleaning and mucosal screening.',
+      });
+    }
+
+    return recs;
+  }
+
+  async function tryRemoteInference(imgElement, url) {
+    const c = document.createElement('canvas');
+    c.width = imgElement.width;
+    c.height = imgElement.height;
+    c.getContext('2d').drawImage(imgElement, 0, 0);
+    const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.9));
+    const formData = new FormData();
+    formData.append('image', blob, 'denture.jpg');
+    const resp = await fetch(url, { method: 'POST', body: formData });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    return await resp.json();
+  }
+
+  return {
+    interpretScore,
+    computeInfectionOccurrences,
+    generateSampleDenture,
+    analyzeDentureImage,
+    renderDetectionOverlay,
+  };
+})();
+
+
+/* === js/charts.js === */
+/**
+ * DentaGuard AI - Progress Tracking Charts
+ * Renders:
+ *  1. Daily Hygiene Scores
+ *  2. Weekly Trends
+ *  3. Monthly Improvement Graph
+ */
+
+window.DentaCharts = (function () {
+  function fmtDate(iso) {
+    const d = new Date(iso);
+    return `${d.getDate()}/${d.getMonth() + 1}`;
+  }
+
+  function scoreColor(score) {
+    if (score >= 80) return '#059669'; // Excellent
+    if (score >= 60) return '#0284c7'; // Good
+    if (score >= 40) return '#d97706'; // Fair
+    return '#e11d48'; // Poor
+  }
+
+  function renderDailyScores(container, scans) {
+    const recent = scans.slice(-10);
+    if (!recent.length) {
+      container.innerHTML = '<p style="font-size:0.8rem;color:#64748b;padding:24px;text-align:center;">No daily scans recorded yet.</p>';
+      return;
+    }
+
+    const w = 460;
+    const h = 185;
+    const padL = 32;
+    const padR = 14;
+    const padT = 18;
+    const padB = 28;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    const colW = plotW / recent.length;
+    const barW = Math.min(28, colW * 0.58);
+
+    const grid = [0, 40, 60, 80, 100]
+      .map((val) => {
+        const y = padT + (1 - val / 100) * plotH;
+        return `
+          <line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1" />
+          <text x="${padL - 5}" y="${y + 3}" text-anchor="end" font-size="9" fill="#64748b">${val}</text>
+        `;
+      })
+      .join('');
+
+    const bars = recent
+      .map((s, i) => {
+        const cx = padL + i * colW + colW / 2;
+        const barH = (s.hygiene_score / 100) * plotH;
+        const y = padT + plotH - barH;
+        const col = scoreColor(s.hygiene_score);
+        return `
+          <rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="4" fill="${col}" opacity="0.9">
+            <title>${fmtDate(s.analyzed_at)}: ${s.hygiene_score}/100 (${s.status})</title>
+          </rect>
+          <text x="${cx.toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">${s.hygiene_score}</text>
+          <text x="${cx.toFixed(1)}" y="${h - 8}" text-anchor="middle" font-size="9" fill="#64748b">${fmtDate(s.analyzed_at)}</text>
+        `;
+      })
+      .join('');
+
+    container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Daily Hygiene Scores">${grid}${bars}</svg>`;
+  }
+
+  function renderWeeklyTrends(container, scans) {
+    if (!scans.length) {
+      container.innerHTML = '<p style="font-size:0.8rem;color:#64748b;padding:24px;text-align:center;">No weekly trend data yet.</p>';
+      return;
+    }
+
+    // Group scans into 4 weekly buckets from oldest to latest (Week 1..Week 4)
+    const now = Date.now();
+    const weekBuckets = [
+      { label: 'Wk -3', items: [] },
+      { label: 'Wk -2', items: [] },
+      { label: 'Wk -1', items: [] },
+      { label: 'Current Wk', items: [] },
+    ];
+
+    scans.forEach((s) => {
+      const daysDiff = Math.floor((now - new Date(s.analyzed_at).getTime()) / (24 * 60 * 60 * 1000));
+      if (daysDiff <= 6) weekBuckets[3].items.push(s);
+      else if (daysDiff <= 13) weekBuckets[2].items.push(s);
+      else if (daysDiff <= 20) weekBuckets[1].items.push(s);
+      else weekBuckets[0].items.push(s);
+    });
+
+    const activeWeeks = weekBuckets.filter((b) => b.items.length > 0);
+    const weeks = activeWeeks.length ? activeWeeks : weekBuckets.slice(-1);
+
+    const w = 460;
+    const h = 185;
+    const padL = 34;
+    const padR = 16;
+    const padT = 22;
+    const padB = 28;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    const colW = plotW / weeks.length;
+
+    const barsAndLine = weeks.map((wk, i) => {
+      const avgScore = wk.items.length
+        ? Math.round(wk.items.reduce((a, b) => a + b.hygiene_score, 0) / wk.items.length)
+        : 0;
+      const avgPlaque = wk.items.length
+        ? Number((wk.items.reduce((a, b) => a + b.plaquePct, 0) / wk.items.length).toFixed(1))
+        : 0;
+
+      const cx = padL + i * colW + colW / 2;
+      const scoreH = (avgScore / 100) * plotH;
+      const plaqueH = Math.min(plotH, (avgPlaque / 100) * plotH * 2);
+
+      return { cx, avgScore, avgPlaque, scoreH, plaqueH, label: wk.label };
+    });
+
+    const grid = [0, 40, 60, 80, 100]
+      .map((val) => {
+        const y = padT + (1 - val / 100) * plotH;
+        return `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1" />
+                <text x="${padL - 6}" y="${y + 3}" text-anchor="end" font-size="9" fill="#64748b">${val}</text>`;
+      })
+      .join('');
+
+    const svgBars = barsAndLine
+      .map((b) => {
+        const yS = padT + plotH - b.scoreH;
+        const yP = padT + plotH - b.plaqueH;
+        return `
+          <rect x="${(b.cx - 20).toFixed(1)}" y="${yS.toFixed(1)}" width="18" height="${b.scoreH.toFixed(1)}" rx="4" fill="#0d9488">
+            <title>${b.label} Avg Hygiene Score: ${b.avgScore}/100</title>
+          </rect>
+          <rect x="${(b.cx + 2).toFixed(1)}" y="${yP.toFixed(1)}" width="18" height="${b.plaqueH.toFixed(1)}" rx="4" fill="#eab308">
+            <title>${b.label} Avg Plaque Area: ${b.avgPlaque}%</title>
+          </rect>
+          <text x="${(b.cx - 11).toFixed(1)}" y="${(yS - 4).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f766e">${b.avgScore}</text>
+          <text x="${(b.cx + 11).toFixed(1)}" y="${(yP - 4).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#a16207">${b.avgPlaque}%</text>
+          <text x="${b.cx.toFixed(1)}" y="${h - 8}" text-anchor="middle" font-size="9.5" fill="#475569">${b.label}</text>
+        `;
+      })
+      .join('');
+
+    container.innerHTML = `
+      <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Weekly Trends">
+        ${grid}
+        ${svgBars}
+        <rect x="${w - 155}" y="3" width="8" height="8" rx="2" fill="#0d9488" />
+        <text x="${w - 143}" y="10" font-size="8.5" fill="#475569">Avg Score</text>
+        <rect x="${w - 82}" y="3" width="8" height="8" rx="2" fill="#eab308" />
+        <text x="${w - 70}" y="10" font-size="8.5" fill="#475569">Plaque %</text>
+      </svg>`;
+  }
+
+  function renderMonthlyGraph(container, scans) {
+    if (!scans.length) {
+      container.innerHTML = '<p style="font-size:0.8rem;color:#64748b;padding:24px;text-align:center;">No monthly improvement data yet.</p>';
+      return;
+    }
+
+    const cutoff = Date.now() - 31 * 24 * 60 * 60 * 1000;
+    const monthly = scans.filter((s) => new Date(s.analyzed_at).getTime() >= cutoff);
+    const records = monthly.length ? monthly : scans;
+
+    const w = 780;
+    const h = 215;
+    const padL = 36;
+    const padR = 18;
+    const padT = 18;
+    const padB = 28;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    const points = records.map((rec, idx) => {
+      const x = records.length === 1 ? padL + plotW / 2 : padL + (idx / (records.length - 1)) * plotW;
+      const y = padT + (1 - rec.hygiene_score / 100) * plotH;
+      return { x, y, rec };
+    });
+
+    const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+    const areaPath = `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+
+    const y80 = padT + (1 - 80 / 100) * plotH;
+    const y60 = padT + (1 - 60 / 100) * plotH;
+    const y40 = padT + (1 - 40 / 100) * plotH;
+
+    const grid = [0, 20, 40, 60, 80, 100]
+      .map((val) => {
+        const y = padT + (1 - val / 100) * plotH;
+        return `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1" />
+                <text x="${padL - 7}" y="${y + 3}" text-anchor="end" font-size="10" fill="#64748b">${val}</text>`;
+      })
+      .join('');
+
+    const dots = points
+      .map((p, idx) => {
+        const col = scoreColor(p.rec.hygiene_score);
+        const showLabel = records.length <= 10 || idx === 0 || idx === records.length - 1 || idx % 2 === 0;
+        return `
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="#fff" stroke="${col}" stroke-width="2.5">
+            <title>${fmtDate(p.rec.analyzed_at)}: ${p.rec.hygiene_score}/100 (${p.rec.status})</title>
+          </circle>
+          ${showLabel ? `<text x="${p.x.toFixed(1)}" y="${h - 7}" text-anchor="middle" font-size="9.5" fill="#64748b">${fmtDate(p.rec.analyzed_at)}</text>` : ''}
+        `;
+      })
+      .join('');
+
+    container.innerHTML = `
+      <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Monthly Improvement Graph">
+        <defs>
+          <linearGradient id="monthGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0d9488" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="#0d9488" stop-opacity="0.02" />
+          </linearGradient>
+        </defs>
+        ${grid}
+        <line x1="${padL}" y1="${y80}" x2="${w - padR}" y2="${y80}" stroke="#059669" stroke-width="1" stroke-dasharray="4 3" />
+        <text x="${w - padR}" y="${y80 - 3}" text-anchor="end" font-size="9" fill="#059669">Excellent (80+)</text>
+        <line x1="${padL}" y1="${y60}" x2="${w - padR}" y2="${y60}" stroke="#0284c7" stroke-width="1" stroke-dasharray="4 3" />
+        <text x="${w - padR}" y="${y60 - 3}" text-anchor="end" font-size="9" fill="#0284c7">Good (60+)</text>
+        <line x1="${padL}" y1="${y40}" x2="${w - padR}" y2="${y40}" stroke="#d97706" stroke-width="1" stroke-dasharray="4 3" />
+        <path d="${areaPath}" fill="url(#monthGrad)" />
+        <path d="${linePath}" fill="none" stroke="#0d9488" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+        ${dots}
+      </svg>`;
+  }
+
+  return {
+    renderDailyScores,
+    renderWeeklyTrends,
+    renderMonthlyGraph,
+  };
+})();
+
+
+/* === js/app.js === */
+/**
+ * DentaGuard AI - Main Application Controller
+ * Manages Authentication (Email / Guest), Collapsible Left Drawer,
+ * Home Dashboard, Denture Capture, AI Analysis & Score Interpretation,
+ * Personalized Recommendations, Maintenance Reminders, Progress Tracking,
+ * Patient Profile, and Database Structure Inspector.
+ */
+
+(function () {
+  const VIEW_TITLES = {
+    home: 'Home Dashboard',
+    capture: 'Denture Image Capture',
+    analysis: 'AI Analysis & Hygiene Score',
+    reminders: 'Maintenance Reminder Module',
+    progress: 'Progress Tracking Dashboard',
+    profile: 'Patient Profile',
+    database: 'Database Structure',
+  };
+
+  const state = {
+    currentView: 'home',
+    capturedDataUrl: null,
+    capturedSource: null,
+    capturedImageEl: null,
+    analysisResult: null,
+    currentOverlayMode: 'combined',
+    cameraStream: null,
+    facingMode: 'environment',
+    savedCurrentScan: false,
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function init() {
+    bindAuth();
+    bindDrawerAndNavigation();
+    bindCaptureControls();
+    bindAnalysisControls();
+    bindReminderControls();
+    bindProgressControls();
+    bindProfileControls();
+    bindDatabaseControls();
+    bindSettingsModal();
+
+    if (DentaStore.getActiveUser()) {
+      enterAuthenticatedApp();
+    } else {
+      showAuthScreen();
+    }
+
+    startReminderClock();
+  }
+
+  /* =========================================================
+     1. AUTHENTICATION (EMAIL / CREATE ACCOUNT / GUEST)
+     ========================================================= */
+  function bindAuth() {
+    document.querySelectorAll('.auth-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.auth-tab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        const mode = tab.dataset.authMode;
+        $('loginForm').classList.toggle('active', mode === 'login');
+        $('registerForm').classList.toggle('active', mode === 'register');
+        $('guestForm').classList.toggle('active', mode === 'guest');
+        $('authErrorBox').classList.add('hidden');
+      });
+    });
+
+    $('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const res = DentaStore.signInWithEmail($('loginEmail').value, $('loginPassword').value);
+      if (!res.ok) {
+        showAuthError(res.error);
+        return;
+      }
+      enterAuthenticatedApp();
+    });
+
+    $('registerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const res = DentaStore.registerWithEmail({
+        name: $('regName').value,
+        email: $('regEmail').value,
+        password: $('regPassword').value,
+        age: $('regAge').value,
+        gender: $('regGender').value,
+        dentureType: $('regDentureType').value,
+        durationOfUse: $('regDuration').value,
+      });
+      if (!res.ok) {
+        showAuthError(res.error);
+        return;
+      }
+      enterAuthenticatedApp();
+    });
+
+    $('guestForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      DentaStore.signInAsGuest({
+        name: $('guestName').value,
+        age: $('guestAge').value,
+        gender: $('guestGender').value,
+        dentureType: $('guestDentureType').value,
+        durationOfUse: $('guestDuration').value,
+      });
+      enterAuthenticatedApp();
+    });
+
+    $('signOutBtn').addEventListener('click', () => {
+      stopCameraStream();
+      DentaStore.signOut();
+      state.analysisResult = null;
+      state.capturedDataUrl = null;
+      showAuthScreen();
+    });
+  }
+
+  function showAuthError(msg) {
+    $('authErrorBox').textContent = msg;
+    $('authErrorBox').classList.remove('hidden');
+  }
+
+  function showAuthScreen() {
+    $('authScreen').classList.remove('hidden');
+    $('appShell').classList.add('hidden');
+    $('appShell').classList.remove('drawer-open');
+  }
+
+  function enterAuthenticatedApp() {
+    $('authErrorBox').classList.add('hidden');
+    $('authScreen').classList.add('hidden');
+    $('appShell').classList.remove('hidden');
+    syncHeaderAndDrawerUser();
+    switchView('home');
+  }
+
+  function syncHeaderAndDrawerUser() {
+    const user = DentaStore.getActiveUser();
+    const profile = DentaStore.getActiveProfile();
+    if (!user || !profile) return;
+
+    const initials = profile.full_name
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((s) => s[0] || '')
+      .join('')
+      .toUpperCase() || 'PT';
+
+    $('drawerAvatar').textContent = initials;
+    $('drawerUserName').textContent = profile.full_name;
+    $('drawerAuthType').textContent = user.auth_type === 'guest' ? 'Guest Profile' : user.email;
+    $('topbarPatientMeta').textContent = `${profile.full_name} • ${profile.denture_type} (${profile.duration_of_use})`;
+  }
+
+  /* =========================================================
+     2. COLLAPSIBLE LEFT COLUMN DRAWER & VIEW NAVIGATION
+     ========================================================= */
+  function bindDrawerAndNavigation() {
+    $('toggleDrawerBtn').addEventListener('click', () => {
+      const open = $('appShell').classList.toggle('drawer-open');
+      $('drawerBackdrop').classList.toggle('hidden', !open);
+    });
+
+    const closeDrawer = () => {
+      $('appShell').classList.remove('drawer-open');
+      $('drawerBackdrop').classList.add('hidden');
+    };
+
+    $('closeDrawerBtn').addEventListener('click', closeDrawer);
+    $('drawerBackdrop').addEventListener('click', closeDrawer);
+
+    document.querySelectorAll('.drawer-nav .nav-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        switchView(btn.dataset.view);
+        if (window.innerWidth < 1024) closeDrawer();
+      });
+    });
+
+    document.querySelectorAll('[data-goto-view]').forEach((btn) => {
+      btn.addEventListener('click', () => switchView(btn.dataset.gotoView));
+    });
+
+    $('topbarNewScanBtn').addEventListener('click', () => switchView('capture'));
+    $('homeStartScanBtn').addEventListener('click', () => switchView('capture'));
+    $('topbarBellBtn').addEventListener('click', () => switchView('reminders'));
+    $('toastCloseBtn').addEventListener('click', () => $('inAppToast').classList.add('hidden'));
+  }
+
+  function switchView(viewName) {
+    if (viewName !== 'capture') stopCameraStream();
+    state.currentView = viewName;
+
+    document.querySelectorAll('.app-view').forEach((sec) => {
+      sec.classList.toggle('active', sec.id === `view-${viewName}`);
+    });
+
+    document.querySelectorAll('.drawer-nav .nav-item').forEach((item) => {
+      item.classList.toggle('active', item.dataset.view === viewName);
+    });
+
+    $('topbarViewTitle').textContent = VIEW_TITLES[viewName] || 'DentaGuard AI';
+
+    if (viewName === 'home') renderHomeDashboard();
+    if (viewName === 'analysis') renderAnalysisView();
+    if (viewName === 'reminders') renderRemindersView();
+    if (viewName === 'progress') renderProgressDashboard();
+    if (viewName === 'profile') renderProfileView();
+    if (viewName === 'database') renderDatabaseView();
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* =========================================================
+     3. HOME DASHBOARD
+     ========================================================= */
+  function renderHomeDashboard() {
+    const profile = DentaStore.getActiveProfile();
+    const scans = DentaStore.getUserScans();
+    const reminders = DentaStore.getUserReminders();
+
+    const activeRemCount = reminders.filter((r) => r.enabled).length;
+    $('activeAlertCount').textContent = String(activeRemCount);
+
+    const latest = scans[scans.length - 1];
+    if (latest) {
+      const interp = DentaAnalyzer.interpretScore(latest.hygiene_score);
+      $('homeCurrentScore').textContent = String(latest.hygiene_score);
+      const badge = $('homeScoreStatus');
+      badge.textContent = latest.status;
+      badge.className = `status-badge ${interp.statusClass}`;
+      $('homeScoreSummary').textContent = interp.summary;
+      $('homeLastAnalysisDate').textContent = new Date(latest.analyzed_at).toLocaleString([], {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    } else {
+      $('homeCurrentScore').textContent = '—';
+      const badge = $('homeScoreStatus');
+      badge.textContent = 'No Scans Yet';
+      badge.className = 'status-badge status-good';
+      $('homeScoreSummary').textContent = 'Capture or upload a denture image to generate your baseline hygiene score.';
+      $('homeLastAnalysisDate').textContent = 'Pending first scan';
+    }
+
+    const streak = computeCleaningStreak(scans, reminders);
+    $('homeCleaningStreak').textContent = `${streak} Day${streak === 1 ? '' : 's'}`;
+    if (profile) {
+      $('homeDentureSpec').textContent = `${profile.denture_type} (${profile.duration_of_use})`;
+    }
+
+    // Possible Infection Occurrences (clearly visible on Home Dashboard)
+    const refScan = latest || { hygiene_score: 75, plaquePct: 6, stainPct: 4, debrisPct: 2 };
+    const homeInfections = DentaAnalyzer.computeInfectionOccurrences(
+      refScan.hygiene_score,
+      refScan.plaquePct,
+      refScan.stainPct,
+      refScan.debrisPct,
+      profile ? profile.denture_type : 'Removable Denture',
+      profile ? profile.duration_of_use : '1 – 3 years'
+    );
+    const hasHigh = homeInfections.some((i) => i.level === 'High Risk');
+    const hasMed = homeInfections.some((i) => i.level === 'Moderate Risk');
+    const overallBadge = $('homeInfectionOverallBadge');
+    overallBadge.textContent = !latest
+      ? 'Baseline Screening'
+      : hasHigh
+      ? 'High Infection Risk'
+      : hasMed
+      ? 'Moderate Risk Watch'
+      : 'Low Infection Risk';
+    overallBadge.className = `status-badge ${
+      !latest ? 'status-good' : hasHigh ? 'status-poor' : hasMed ? 'status-fair' : 'status-excellent'
+    }`;
+    renderInfectionCards($('homeInfectionList'), homeInfections);
+
+    // Today's maintenance tasks preview
+    const remContainer = $('homeReminderList');
+    if (!reminders.length) {
+      remContainer.innerHTML = '<p class="muted-note">No reminders scheduled yet.</p>';
+    } else {
+      remContainer.innerHTML = reminders
+        .slice(0, 4)
+        .map(
+          (r) => `
+          <div class="reminder-row">
+            <input type="checkbox" ${r.completed_today ? 'checked' : ''} data-home-rem="${r.reminder_id}" />
+            <div class="rem-info">
+              <strong style="${r.completed_today ? 'text-decoration:line-through;opacity:0.6;' : ''}">${r.task_label}</strong>
+              <small>${r.frequency} at ${r.scheduled_time}</small>
+            </div>
+            <span class="tag">${r.completed_today ? 'Done' : 'Due'}</span>
+          </div>`
+        )
+        .join('');
+
+      remContainer.querySelectorAll('[data-home-rem]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          DentaStore.toggleReminderDone(cb.dataset.homeRem);
+          renderHomeDashboard();
+        });
+      });
+    }
+
+    DentaCharts.renderDailyScores($('homeQuickChart'), scans);
+  }
+
+  function computeCleaningStreak(scans, reminders) {
+    const goodScans = scans.filter((s) => s.hygiene_score >= 60).length;
+    const completedToday = reminders.some((r) => r.completed_today) ? 1 : 0;
+    return scans.length ? goodScans : completedToday;
+  }
+
+  /* =========================================================
+     4. DENTURE CAPTURE MODULE (CAMERA / UPLOAD / SAMPLES)
+     ========================================================= */
+  function bindCaptureControls() {
+    document.querySelectorAll('.mode-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.mode-tab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        const mode = tab.dataset.captureMode;
+        document.querySelectorAll('.capture-pane').forEach((pane) => {
+          pane.classList.toggle('active', pane.id === `pane-${mode}`);
+        });
+        if (mode !== 'camera') stopCameraStream();
+      });
+    });
+
+    $('startCameraBtn').addEventListener('click', startCamera);
+    $('switchCameraBtn').addEventListener('click', () => {
+      state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
+      startCamera();
+    });
+    $('snapPhotoBtn').addEventListener('click', snapCameraPhoto);
+    $('retakePhotoBtn').addEventListener('click', () => {
+      $('capturedPreviewCanvas').classList.add('hidden');
+      $('retakePhotoBtn').classList.add('hidden');
+      startCamera();
+    });
+
+    const dropzone = $('uploadDropzone');
+    const fileInput = $('imageFileInput');
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) handleUploadedFile(e.target.files[0]);
+    });
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) handleUploadedFile(e.dataTransfer.files[0]);
+    });
+
+    document.querySelectorAll('.sample-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const tier = card.dataset.sample;
+        const dataUrl = DentaAnalyzer.generateSampleDenture(tier);
+        const label =
+          tier === 'clean' ? 'Sample (Clean)' :
+          tier === 'moderate' ? 'Sample (Moderate Plaque)' :
+          'Sample (Heavy Biofilm)';
+        setCapturedImage(dataUrl, label);
+      });
+    });
+
+    $('runAiAnalysisBtn').addEventListener('click', executeAiAnalysis);
+  }
+
+  async function startCamera() {
+    stopCameraStream();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      $('cameraStatusNote').textContent = 'Camera unavailable on this origin. Use Upload File or Sample Specimens.';
+      showToast('Camera Unavailable', 'Use Upload File or Sample Specimens to analyze an image.');
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: state.facingMode, width: { ideal: 1280 }, height: { ideal: 960 } },
+        audio: false,
+      });
+      state.cameraStream = stream;
+      const video = $('cameraVideo');
+      video.srcObject = stream;
+      video.classList.remove('hidden');
+      $('cameraPlaceholder').classList.add('hidden');
+      $('capturedPreviewCanvas').classList.add('hidden');
+
+      $('startCameraBtn').classList.add('hidden');
+      $('switchCameraBtn').classList.remove('hidden');
+      $('snapPhotoBtn').classList.remove('hidden');
+      $('retakePhotoBtn').classList.add('hidden');
+    } catch {
+      $('cameraStatusNote').textContent = 'Camera permission denied or no webcam found. Try Upload File or Sample Specimens.';
+      showToast('Camera Blocked', 'Allow camera permission or upload an image file.');
+    }
+  }
+
+  function stopCameraStream() {
+    if (state.cameraStream) {
+      state.cameraStream.getTracks().forEach((t) => t.stop());
+      state.cameraStream = null;
+    }
+    const video = $('cameraVideo');
+    if (video) {
+      video.srcObject = null;
+      video.classList.add('hidden');
+    }
+    $('cameraPlaceholder').classList.remove('hidden');
+    $('startCameraBtn').classList.remove('hidden');
+    $('switchCameraBtn').classList.add('hidden');
+    $('snapPhotoBtn').classList.add('hidden');
+  }
+
+  function snapCameraPhoto() {
+    const video = $('cameraVideo');
+    if (!video.videoWidth) return;
+    const canvas = $('capturedPreviewCanvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+    stopCameraStream();
+    $('cameraPlaceholder').classList.add('hidden');
+    canvas.classList.remove('hidden');
+    $('retakePhotoBtn').classList.remove('hidden');
+
+    setCapturedImage(dataUrl, 'Live Camera');
+  }
+
+  function handleUploadedFile(file) {
+    if (!file.type.startsWith('image/')) {
+      showToast('Invalid File', 'Please upload a JPG, PNG, or WebP image.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => setCapturedImage(reader.result, 'Uploaded File');
+    reader.readAsDataURL(file);
+  }
+
+  function setCapturedImage(dataUrl, sourceLabel) {
+    const img = new Image();
+    img.onload = () => {
+      state.capturedDataUrl = dataUrl;
+      state.capturedSource = sourceLabel;
+      state.capturedImageEl = img;
+      state.savedCurrentScan = false;
+
+      $('readyPreviewImg').src = dataUrl;
+      $('capturedSourceTag').textContent = sourceLabel;
+      $('readyImgResolution').textContent = `Resolution: ${img.width} × ${img.height}px`;
+      $('capturedReadyCard').classList.remove('hidden');
+    };
+    img.src = dataUrl;
+  }
+
+  async function executeAiAnalysis() {
+    if (!state.capturedImageEl) return;
+    $('runAiAnalysisBtn').disabled = true;
+    $('analysisRunningCard').classList.remove('hidden');
+
+    const bar = $('analysisProgressBar');
+    $('analysisStatusTitle').textContent = 'Calibrating & Segmenting Prosthesis...';
+    bar.style.width = '30%';
+    await wait(280);
+
+    $('analysisStatusTitle').textContent = 'Detecting Plaque Biofilm, Stains & Debris...';
+    bar.style.width = '70%';
+    await wait(320);
+
+    const profile = DentaStore.getActiveProfile();
+    const settings = DentaStore.getSettings();
+    const result = await DentaAnalyzer.analyzeDentureImage(state.capturedImageEl, {
+      serverMode: settings.serverMode,
+      remoteUrl: settings.remoteUrl,
+      dentureType: profile ? profile.denture_type : 'Removable Denture',
+      durationOfUse: profile ? profile.duration_of_use : '1 – 3 years',
+    });
+
+    bar.style.width = '100%';
+    $('analysisStatusTitle').textContent = 'Generating Hygiene Score & Recommendations...';
+    await wait(240);
+
+    state.analysisResult = result;
+    $('analysisRunningCard').classList.add('hidden');
+    $('runAiAnalysisBtn').disabled = false;
+    bar.style.width = '0%';
+
+    switchView('analysis');
+  }
+
+  /* =========================================================
+     5. AI ANALYSIS, SCORE INTERPRETATION & RECOMMENDATIONS
+     ========================================================= */
+  function bindAnalysisControls() {
+    document.querySelectorAll('.overlay-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.overlay-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.currentOverlayMode = btn.dataset.overlay;
+        if (state.analysisResult) {
+          DentaAnalyzer.renderDetectionOverlay(
+            $('detectionOverlayCanvas'),
+            state.analysisResult,
+            state.currentOverlayMode
+          );
+        }
+      });
+    });
+
+    $('saveScanToHistoryBtn').addEventListener('click', () => {
+      if (!state.analysisResult) return;
+      if (!state.savedCurrentScan) {
+        DentaStore.addScan(state.analysisResult, state.capturedSource);
+        state.savedCurrentScan = true;
+        showToast('Scan Saved', `Hygiene Score ${state.analysisResult.hygieneScore}/100 (${state.analysisResult.status}) saved to database.`);
+      }
+      switchView('progress');
+    });
+  }
+
+  function renderAnalysisView() {
+    const res = state.analysisResult;
+    if (!res) {
+      $('noAnalysisYetCard').classList.remove('hidden');
+      $('analysisResultsContainer').classList.add('hidden');
+      return;
+    }
+
+    $('noAnalysisYetCard').classList.add('hidden');
+    $('analysisResultsContainer').classList.remove('hidden');
+
+    $('analysisConfidenceTag').textContent = `Confidence: ${res.confidence}%`;
+    state.currentOverlayMode = 'combined';
+    document.querySelectorAll('.overlay-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.overlay === 'combined');
+    });
+    DentaAnalyzer.renderDetectionOverlay($('detectionOverlayCanvas'), res, 'combined');
+
+    // Score gauge & interpretation
+    animateScoreGauge(res.hygieneScore);
+    const badge = $('scoreStatusBadge');
+    badge.textContent = res.status;
+    badge.className = `status-badge large ${res.statusClass}`;
+    $('scoreSummaryText').textContent = res.summary;
+
+    $('subPlaqueScore').textContent = `${res.subscores.plaqueFree}/100`;
+    $('subStainScore').textContent = `${res.subscores.stainControl}/100`;
+    $('subDebrisScore').textContent = `${res.subscores.debrisClear}/100`;
+
+    document.querySelectorAll('.interp-row').forEach((row) => {
+      row.classList.toggle('active-tier', row.dataset.tier === res.status);
+    });
+
+    // Coverage bars
+    $('pctPlaque').textContent = res.plaquePct + '%';
+    $('pctStains').textContent = res.stainPct + '%';
+    $('pctDebris').textContent = res.debrisPct + '%';
+    $('pctClean').textContent = res.cleanPct + '%';
+
+    $('barPlaque').style.width = Math.min(100, res.plaquePct) + '%';
+    $('barStains').style.width = Math.min(100, res.stainPct) + '%';
+    $('barDebris').style.width = Math.min(100, res.debrisPct) + '%';
+    $('barClean').style.width = Math.min(100, res.cleanPct) + '%';
+
+    $('zoneFindingsList').innerHTML = res.zoneFindings
+      .map((z) => `<div class="zone-chip"><span>${z.name}</span><strong>${z.pct}% deposits</strong></div>`)
+      .join('');
+
+    $('oralRiskGrid').innerHTML = res.risks
+      .map((r) => `<div class="risk-row"><span>${r.name}</span><span class="risk-level ${r.cls}">${r.label}</span></div>`)
+      .join('');
+
+    renderInfectionCards($('analysisInfectionList'), res.infections);
+
+    // Recommendations
+    const profile = DentaStore.getActiveProfile();
+    $('recDentureTag').textContent = profile ? profile.denture_type : 'Tailored Plan';
+    $('educationAlertBox').classList.toggle('hidden', res.hygieneScore >= 60);
+    $('recommendationsList').innerHTML = res.recommendations
+      .map(
+        (rec) => `
+        <div class="rec-item">
+          <div class="rec-icon">${rec.icon}</div>
+          <div>
+            <strong>${rec.title}</strong>
+            <p>${rec.text}</p>
+          </div>
+        </div>`
+      )
+      .join('');
+  }
+
+  function animateScoreGauge(score) {
+    const arc = $('scoreGaugeArc');
+    const circumference = 2 * Math.PI * 74;
+    const offset = circumference - (score / 100) * circumference;
+
+    arc.style.stroke =
+      score >= 80 ? '#059669' :
+      score >= 60 ? '#0284c7' :
+      score >= 40 ? '#d97706' :
+      '#e11d48';
+    arc.style.strokeDasharray = String(circumference);
+    arc.style.strokeDashoffset = String(circumference);
+
+    requestAnimationFrame(() => {
+      arc.style.strokeDashoffset = String(offset);
+    });
+
+    const numEl = $('scoreNumberDisplay');
+    let cur = 0;
+    const step = Math.max(1, Math.ceil(score / 24));
+    const timer = setInterval(() => {
+      cur = Math.min(score, cur + step);
+      numEl.textContent = String(cur);
+      if (cur >= score) clearInterval(timer);
+    }, 22);
+  }
+
+  /* =========================================================
+     6. MAINTENANCE REMINDER MODULE
+     ========================================================= */
+  function bindReminderControls() {
+    $('addReminderForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const label = $('newReminderLabel').value.trim();
+      const time = $('newReminderTime').value;
+      const freq = $('newReminderFreq').value;
+      if (!label || !time) return;
+      DentaStore.addReminder(label, time, freq);
+      $('newReminderLabel').value = '';
+      renderRemindersView();
+      showToast('Reminder Scheduled', `"${label}" (${freq}) set for ${time}.`);
+    });
+
+    $('testReminderBtn').addEventListener('click', () => {
+      triggerCleaningAlert('Nighttime Effervescent Tablet Soak', 'Time to brush and soak your denture for 15 minutes.');
+    });
+
+    $('enableBrowserNotifyBtn').addEventListener('click', async () => {
+      if (!('Notification' in window)) {
+        showToast('In-App Alerts Active', 'Browser notification API is unavailable; alerts appear in-app.');
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      showToast(
+        perm === 'granted' ? 'Notifications Enabled' : 'In-App Alerts Active',
+        perm === 'granted'
+          ? 'System notifications will alert you when maintenance tasks are due.'
+          : 'Permission not granted; reminders will appear inside the app.'
+      );
+    });
+  }
+
+  function renderRemindersView() {
+    const reminders = DentaStore.getUserReminders();
+    $('activeAlertCount').textContent = String(reminders.filter((r) => r.enabled).length);
+
+    $('reminderList').innerHTML = reminders
+      .map(
+        (rem) => `
+        <div class="reminder-row">
+          <input type="checkbox" ${rem.completed_today ? 'checked' : ''} data-rem-done="${rem.reminder_id}" title="Mark completed today" />
+          <div class="rem-info">
+            <strong style="${rem.completed_today ? 'text-decoration:line-through;opacity:0.6;' : ''}">${rem.task_label}</strong>
+            <small>${rem.frequency} at ${rem.scheduled_time} • ${rem.completed_today ? 'Completed today' : 'Pending'}</small>
+          </div>
+          <div class="rem-actions">
+            <input type="checkbox" class="toggle-switch" ${rem.enabled ? 'checked' : ''} data-rem-toggle="${rem.reminder_id}" />
+            <button class="btn-outline-sm danger" data-rem-del="${rem.reminder_id}" type="button">✕</button>
+          </div>
+        </div>`
+      )
+      .join('');
+
+    $('reminderList').querySelectorAll('[data-rem-done]').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        DentaStore.toggleReminderDone(cb.dataset.remDone);
+        renderRemindersView();
+      });
+    });
+
+    $('reminderList').querySelectorAll('[data-rem-toggle]').forEach((sw) => {
+      sw.addEventListener('change', () => {
+        DentaStore.toggleReminderEnabled(sw.dataset.remToggle, sw.checked);
+        renderRemindersView();
+      });
+    });
+
+    $('reminderList').querySelectorAll('[data-rem-del]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        DentaStore.deleteReminder(btn.dataset.remDel);
+        renderRemindersView();
+      });
+    });
+  }
+
+  function triggerCleaningAlert(title, message) {
+    showToast(title, message);
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification(`DentaGuard AI: ${title}`, { body: message });
+    }
+  }
+
+  function startReminderClock() {
+    let lastChecked = '';
+    setInterval(() => {
+      if (!DentaStore.getActiveUser()) return;
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      if (hhmm === lastChecked) return;
+      lastChecked = hhmm;
+
+      DentaStore.getUserReminders().forEach((r) => {
+        if (r.enabled && !r.completed_today && r.scheduled_time === hhmm) {
+          triggerCleaningAlert('Denture Maintenance Due', r.task_label);
+        }
+      });
+    }, 15000);
+  }
+
+  /* =========================================================
+     7. PROGRESS TRACKING DASHBOARD (DAILY / WEEKLY / MONTHLY)
+     ========================================================= */
+  function bindProgressControls() {
+    $('exportReportBtn').addEventListener('click', () => {
+      const csv = DentaStore.exportCsv();
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'dentaguard-hygiene-progress.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV Exported', 'Progress history report downloaded.');
+    });
+
+    $('resetHistoryBtn').addEventListener('click', () => {
+      DentaStore.resetDemoDatabase();
+      state.savedCurrentScan = false;
+      syncHeaderAndDrawerUser();
+      renderProgressDashboard();
+      showToast('Demo Data Restored', '30-day clinical demo history reset.');
+    });
+  }
+
+  function renderProgressDashboard() {
+    const scans = DentaStore.getUserScans();
+    const reminders = DentaStore.getUserReminders();
+
+    const latest = scans[scans.length - 1];
+    const prev = scans[scans.length - 2];
+
+    $('kpiLatestScore').textContent = latest ? `${latest.hygiene_score}/100 (${latest.status})` : '—';
+    if (latest && prev) {
+      const diff = latest.hygiene_score - prev.hygiene_score;
+      $('kpiDelta').textContent = diff >= 0 ? `+${diff} pts vs previous` : `${diff} pts vs previous`;
+    } else {
+      $('kpiDelta').textContent = latest ? 'Baseline scan' : 'No scans yet';
+    }
+
+    const avg = scans.length
+      ? Math.round(scans.reduce((s, r) => s + r.hygiene_score, 0) / scans.length)
+      : 0;
+    $('kpiAvgScore').textContent = scans.length ? `${avg}/100` : '—';
+    $('kpiTotalScans').textContent = `${scans.length} total scans`;
+
+    const enabledRem = reminders.filter((r) => r.enabled);
+    const doneRem = enabledRem.filter((r) => r.completed_today);
+    const compPct = enabledRem.length ? Math.round((doneRem.length / enabledRem.length) * 100) : 100;
+    $('kpiStreak').textContent = `${computeCleaningStreak(scans, reminders)} Days`;
+    $('kpiCompliance').textContent = `${compPct}% tasks completed today`;
+
+    DentaCharts.renderDailyScores($('dailyScoresChart'), scans);
+    DentaCharts.renderWeeklyTrends($('weeklyTrendsChart'), scans);
+    DentaCharts.renderMonthlyGraph($('monthlyImprovementChart'), scans);
+
+    $('logCountTag').textContent = `${scans.length} records`;
+    $('historyLogList').innerHTML = [...scans]
+      .reverse()
+      .map((s) => {
+        const bg =
+          s.hygiene_score >= 80 ? '#d1fae5;color:#059669' :
+          s.hygiene_score >= 60 ? '#e0f2fe;color:#0284c7' :
+          s.hygiene_score >= 40 ? '#fef3c7;color:#b45309' :
+          '#ffe4e6;color:#e11d48';
+        return `
+          <div class="history-item">
+            <div class="history-score-pill" style="background:${bg}">${s.hygiene_score}</div>
+            <div class="history-info">
+              <strong>${s.status} • ${new Date(s.analyzed_at).toLocaleDateString()}</strong>
+              <small>Plaque ${s.plaquePct}% • Stains ${s.stainPct}% • Debris ${s.debrisPct}% (${s.image_source})</small>
+            </div>
+          </div>`;
+      })
+      .join('');
+  }
+
+  /* =========================================================
+     8. PATIENT PROFILE & DATABASE STRUCTURE VIEWS
+     ========================================================= */
+  function bindProfileControls() {
+    $('profileEditForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      DentaStore.updateProfile({
+        full_name: $('profName').value.trim() || 'Patient',
+        age: Number($('profAge').value) || 60,
+        gender: $('profGender').value,
+        denture_type: $('profDentureType').value,
+        duration_of_use: $('profDuration').value,
+      });
+      syncHeaderAndDrawerUser();
+      showToast('Profile Updated', 'Patient demographic and denture usage details saved.');
+    });
+  }
+
+  function renderProfileView() {
+    const user = DentaStore.getActiveUser();
+    const profile = DentaStore.getActiveProfile();
+    if (!user || !profile) return;
+
+    $('profName').value = profile.full_name;
+    $('profEmail').value = user.auth_type === 'guest' ? 'Guest Profile Session' : user.email;
+    $('profAge').value = profile.age;
+    $('profGender').value = profile.gender;
+    $('profDentureType').value = profile.denture_type;
+    $('profDuration').value = profile.duration_of_use;
+  }
+
+  let activeDbTab = 'patient_profiles';
+
+  function bindDatabaseControls() {
+    document.querySelectorAll('#dbRecordTabs .db-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('#dbRecordTabs .db-tab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        activeDbTab = tab.dataset.dbTable;
+        renderDatabaseTablePreview();
+      });
+    });
+
+    $('exportDbJsonBtn').addEventListener('click', () => {
+      const csv = DentaStore.exportCsv();
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'dentaguard-patient-records.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Records Downloaded', 'Patient clinical records exported as CSV.');
+    });
+  }
+
+  function renderDatabaseView() {
+    const tables = DentaStore.getDatabaseTables();
+    const summaryItems = [
+      { label: 'Registered Patients', count: (tables.patient_profiles || []).length },
+      { label: 'Recorded Scans', count: (tables.denture_scans || []).length },
+      { label: 'Care Recommendations', count: (tables.recommendations || []).length },
+      { label: 'Scheduled Reminders', count: (tables.maintenance_reminders || []).length },
+    ];
+
+    $('dbSummaryStrip').innerHTML = summaryItems
+      .map((item) => `<div class="db-stat-box"><small>${item.label}</small><strong>${item.count}</strong></div>`)
+      .join('');
+
+    renderDatabaseTablePreview();
+  }
+
+  function renderDatabaseTablePreview() {
+    const tables = DentaStore.getDatabaseTables();
+    const wrap = $('dbHumanTableWrap');
+    const rows = tables[activeDbTab] || [];
+    $('dbRowCountTag').textContent = `${rows.length} record${rows.length === 1 ? '' : 's'}`;
+
+    if (!rows.length) {
+      wrap.innerHTML = '<p style="padding:20px;text-align:center;color:#64748b;font-size:0.84rem;">No records found in this section yet.</p>';
+      return;
+    }
+
+    const userMap = new Map((tables.users || []).map((u) => [u.user_id, u]));
+    const profileMap = new Map((tables.patient_profiles || []).map((p) => [p.user_id, p]));
+    const scanMap = new Map((tables.denture_scans || []).map((s) => [s.scan_id, s]));
+
+    let headers = [];
+    let bodyRows = [];
+
+    if (activeDbTab === 'patient_profiles') {
+      headers = ['Patient Name', 'Account / Email', 'Age', 'Gender', 'Denture Type', 'Duration of Use'];
+      bodyRows = rows.map((p) => {
+        const u = userMap.get(p.user_id);
+        const acct = u && u.email ? u.email : 'Guest Profile';
+        return [p.full_name, acct, p.age, p.gender, p.denture_type, p.duration_of_use];
+      });
+    } else if (activeDbTab === 'denture_scans') {
+      headers = ['Date & Time', 'Patient', 'Hygiene Score', 'Status', 'Capture Source'];
+      bodyRows = [...rows].reverse().map((s) => {
+        const p = profileMap.get(s.user_id);
+        const interp = DentaAnalyzer.interpretScore(s.hygiene_score);
+        return [
+          new Date(s.analyzed_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }),
+          p ? p.full_name : 'Patient',
+          `${s.hygiene_score} / 100`,
+          `<span class="status-badge ${interp.statusClass}">${s.status}</span>`,
+          s.image_source,
+        ];
+      });
+    } else if (activeDbTab === 'plaque_metrics') {
+      headers = ['Scan Date', 'Plaque Biofilm', 'Extrinsic Stains', 'Surface Debris', 'Clean Area'];
+      bodyRows = [...rows].reverse().map((m) => {
+        const s = scanMap.get(m.scan_id);
+        return [
+          s ? new Date(s.analyzed_at).toLocaleDateString() : '—',
+          `${m.plaque_pct}%`,
+          `${m.stain_pct}%`,
+          `${m.debris_pct}%`,
+          `${m.clean_pct}%`,
+        ];
+      });
+    } else if (activeDbTab === 'recommendations') {
+      headers = ['Scan Date', 'Priority', 'Recommendation Title', 'Clinical Guidance'];
+      bodyRows = [...rows].reverse().map((r) => {
+        const s = scanMap.get(r.scan_id);
+        return [
+          s ? new Date(s.analyzed_at).toLocaleDateString() : '—',
+          r.priority,
+          r.title,
+          `<span class="wrap-cell">${r.details}</span>`,
+        ];
+      });
+    } else if (activeDbTab === 'maintenance_reminders') {
+      headers = ['Patient', 'Care Task', 'Time', 'Frequency', 'Active', 'Completed Today'];
+      bodyRows = rows.map((r) => {
+        const p = profileMap.get(r.user_id);
+        return [
+          p ? p.full_name : 'Patient',
+          r.task_label,
+          r.scheduled_time,
+          r.frequency,
+          r.enabled ? 'Yes' : 'Paused',
+          r.completed_today ? 'Completed' : 'Pending',
+        ];
+      });
+    }
+
+    wrap.innerHTML = `
+      <table class="data-table">
+        <thead>
+          <tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr>
+        </thead>
+        <tbody>
+          ${bodyRows
+            .map(
+              (cells) =>
+                `<tr>${cells
+                  .map((c, idx) => `<td class="${activeDbTab === 'recommendations' && idx === 3 ? 'wrap-cell' : ''}">${c}</td>`)
+                  .join('')}</tr>`
+            )
+            .join('')}
+        </tbody>
+      </table>`;
+  }
+
+  function renderInfectionCards(container, infections) {
+    container.innerHTML = infections
+      .map(
+        (inf) => `
+        <div class="infection-card ${inf.cls}">
+          <div class="infection-card-top">
+            <strong>${inf.name}</strong>
+            <span class="inf-badge">${inf.level}</span>
+          </div>
+          <div class="inf-pathogen">${inf.pathogen}</div>
+          <div class="inf-detail"><strong>Cause:</strong> ${inf.trigger}</div>
+          <div class="inf-detail"><strong>Watch for:</strong> ${inf.symptoms}</div>
+        </div>`
+      )
+      .join('');
+  }
+
+  /* =========================================================
+     9. SETTINGS MODAL & UTILITIES
+     ========================================================= */
+  function bindSettingsModal() {
+    $('topbarSettingsBtn').addEventListener('click', () => {
+      const settings = DentaStore.getSettings();
+      $('aiServerModeSelect').value = settings.serverMode;
+      $('remoteEndpointInput').value = settings.remoteUrl || '';
+      $('remoteEndpointWrap').classList.toggle('hidden', settings.serverMode !== 'remote');
+      $('settingsModal').classList.remove('hidden');
+    });
+
+    $('closeSettingsBtn').addEventListener('click', () => $('settingsModal').classList.add('hidden'));
+    $('aiServerModeSelect').addEventListener('change', (e) => {
+      $('remoteEndpointWrap').classList.toggle('hidden', e.target.value !== 'remote');
+    });
+    $('saveSettingsBtn').addEventListener('click', () => {
+      DentaStore.updateSettings({
+        serverMode: $('aiServerModeSelect').value,
+        remoteUrl: $('remoteEndpointInput').value.trim(),
+      });
+      $('settingsModal').classList.add('hidden');
+      showToast('Settings Saved', 'AI analysis endpoint configuration updated.');
+    });
+  }
+
+  let toastTimer = null;
+  function showToast(title, message) {
+    $('toastTitle').textContent = title;
+    $('toastMessage').textContent = message;
+    $('inAppToast').classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      $('inAppToast').classList.add('hidden');
+    }, 4500);
+  }
+
+  function wait(ms) {
+    return new Promise((res) => setTimeout(res, ms));
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+
+  </script>
+</body>
+</html>
