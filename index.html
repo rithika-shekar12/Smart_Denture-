@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DentaGuard AI — Smart Denture Hygiene Monitoring</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- =========================================================
+       AUTHENTICATION & PATIENT ONBOARDING SCREEN
+       ========================================================= -->
+  <section class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="url(#dgAuthGrad)" />
+            <path d="M9.5 13.5C9.5 10.46 11.96 8 15 8h2c3.04 0 5.5 2.46 5.5 5.5v1.4c0 3.7-2.2 7.1-5.6 8.5l-.9.37-.9-.37C11.7 22 9.5 18.6 9.5 14.9v-1.4Z" stroke="#fff" stroke-width="2" />
+            <path d="M12.5 14.5h7M16 11.5v6" stroke="#99F6E4" stroke-width="2" stroke-linecap="round" />
+            <defs>
+              <linearGradient id="dgAuthGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#0D9488" />
+                <stop offset="1" stop-color="#0284C7" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <h1>DentaGuard AI</h1>
+          <p>Smart Denture Hygiene Monitoring System</p>
+        </div>
+      </div>
+
+      <!-- Auth Mode Switcher -->
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab active" data-auth-mode="login" type="button">Email Sign In</button>
+        <button class="auth-tab" data-auth-mode="register" type="button">Create Account</button>
+        <button class="auth-tab" data-auth-mode="guest" type="button">Guest Profile</button>
+      </div>
+
+      <!-- Mode 1: Email Sign In -->
+      <form class="auth-form active" id="loginForm">
+        <label class="field">
+          <span>Email Address</span>
+          <input type="email" id="loginEmail" value="rajeshwari.s@example.com" placeholder="patient@example.com" required />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" id="loginPassword" value="dentaguard123" placeholder="Enter password" required />
+        </label>
+        <p class="auth-hint">Demo account pre-filled with longitudinal hygiene history, or create a new account / guest session.</p>
+        <button class="btn-primary btn-full" type="submit">Sign In to Dashboard</button>
+      </form>
+
+      <!-- Mode 2: Create Account (with Age, Gender, Denture Type, Duration of Use) -->
+      <form class="auth-form" id="registerForm">
+        <div class="field-row">
+          <label class="field">
+            <span>Full Name</span>
+            <input type="text" id="regName" placeholder="e.g., Arjun Mehta" required />
+          </label>
+          <label class="field">
+            <span>Email Address</span>
+            <input type="email" id="regEmail" placeholder="name@example.com" required />
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span>Password</span>
+            <input type="password" id="regPassword" minlength="4" placeholder="Min. 4 characters" required />
+          </label>
+          <label class="field">
+            <span>Age</span>
+            <input type="number" id="regAge" min="18" max="110" value="62" required />
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span>Gender</span>
+            <select id="regGender" required>
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+              <option value="Non-binary">Non-binary</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Duration of Use</span>
+            <select id="regDuration" required>
+              <option value="Less than 6 months">Less than 6 months</option>
+              <option value="6 – 12 months">6 – 12 months</option>
+              <option value="1 – 3 years" selected>1 – 3 years</option>
+              <option value="3 – 5 years">3 – 5 years</option>
+              <option value="5+ years">5+ years</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span>Denture Type</span>
+          <select id="regDentureType" required>
+            <option value="Complete Upper & Lower Acrylic">Complete Upper &amp; Lower Acrylic</option>
+            <option value="Complete Upper Acrylic">Complete Upper Acrylic</option>
+            <option value="Complete Lower Acrylic">Complete Lower Acrylic</option>
+            <option value="Removable Partial Acrylic">Removable Partial Acrylic</option>
+            <option value="Cast Metal Partial Denture">Cast Metal Partial Denture</option>
+            <option value="Implant-Supported Overdenture">Implant-Supported Overdenture</option>
+          </select>
+        </label>
+        <button class="btn-primary btn-full" type="submit">Create Account &amp; Continue</button>
+      </form>
+
+      <!-- Mode 3: Guest Profile (asks Age, Gender, Denture Type, Duration of Use) -->
+      <form class="auth-form" id="guestForm">
+        <label class="field">
+          <span>Display Name (Optional)</span>
+          <input type="text" id="guestName" placeholder="Guest Patient" />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Age</span>
+            <input type="number" id="guestAge" min="18" max="110" value="60" required />
+          </label>
+          <label class="field">
+            <span>Gender</span>
+            <select id="guestGender" required>
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+              <option value="Non-binary">Non-binary</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span>Denture Type</span>
+            <select id="guestDentureType" required>
+              <option value="Complete Upper & Lower Acrylic">Complete Upper &amp; Lower Acrylic</option>
+              <option value="Complete Upper Acrylic">Complete Upper Acrylic</option>
+              <option value="Complete Lower Acrylic">Complete Lower Acrylic</option>
+              <option value="Removable Partial Acrylic">Removable Partial Acrylic</option>
+              <option value="Cast Metal Partial Denture">Cast Metal Partial Denture</option>
+              <option value="Implant-Supported Overdenture">Implant-Supported Overdenture</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Duration of Use</span>
+            <select id="guestDuration" required>
+              <option value="Less than 6 months">Less than 6 months</option>
+              <option value="6 – 12 months">6 – 12 months</option>
+              <option value="1 – 3 years" selected>1 – 3 years</option>
+              <option value="3 – 5 years">3 – 5 years</option>
+              <option value="5+ years">5+ years</option>
+            </select>
+          </label>
+        </div>
+        <button class="btn-primary btn-full" type="submit">Continue as Guest Profile</button>
+      </form>
+
+      <div class="auth-error hidden" id="authErrorBox"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       AUTHENTICATED APPLICATION SHELL
+       ========================================================= -->
+  <div class="app-shell hidden" id="appShell">
+    <!-- Collapsible Left Navigation Column (Opens whenever necessary) -->
+    <aside class="left-drawer" id="leftDrawer" aria-label="Primary Navigation">
+      <div class="drawer-header">
+        <div class="brand-inline">
+          <div class="brand-mark small">
+            <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect width="32" height="32" rx="9" fill="url(#dgNavGrad)" />
+              <path d="M9.5 13.5C9.5 10.46 11.96 8 15 8h2c3.04 0 5.5 2.46 5.5 5.5v1.4c0 3.7-2.2 7.1-5.6 8.5l-.9.37-.9-.37C11.7 22 9.5 18.6 9.5 14.9v-1.4Z" stroke="#fff" stroke-width="2" />
+              <path d="M12.5 14.5h7M16 11.5v6" stroke="#99F6E4" stroke-width="2" stroke-linecap="round" />
+              <defs>
+                <linearGradient id="dgNavGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#0D9488" />
+                  <stop offset="1" stop-color="#0284C7" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div>
+            <strong>DentaGuard AI</strong>
+            <small>Clinical Hygiene Monitor</small>
+          </div>
+        </div>
+        <button class="drawer-close-btn" id="closeDrawerBtn" type="button" aria-label="Collapse menu">✕</button>
+      </div>
+
+      <nav class="drawer-nav">
+        <button class="nav-item active" data-view="home" type="button">
+          <span class="nav-ico">🏠</span>
+          <span>Home Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="capture" type="button">
+          <span class="nav-ico">📷</span>
+          <span>Denture Capture</span>
+        </button>
+        <button class="nav-item" data-view="analysis" type="button">
+          <span class="nav-ico">🔬</span>
+          <span>AI Analysis &amp; Score</span>
+        </button>
+        <button class="nav-item" data-view="reminders" type="button">
+          <span class="nav-ico">⏰</span>
+          <span>Maintenance Reminders</span>
+        </button>
+        <button class="nav-item" data-view="progress" type="button">
+          <span class="nav-ico">📈</span>
+          <span>Progress Tracking</span>
+        </button>
+        <div class="nav-divider"></div>
+        <button class="nav-item" data-view="profile" type="button">
+          <span class="nav-ico">👤</span>
+          <span>Patient Profile</span>
+        </button>
+        <button class="nav-item" data-view="database" type="button">
+          <span class="nav-ico">🗄️</span>
+          <span>Database Structure</span>
+        </button>
+      </nav>
+
+      <div class="drawer-footer">
+        <div class="drawer-user-chip">
+          <div class="avatar-mini" id="drawerAvatar">RS</div>
+          <div class="drawer-user-meta">
+            <strong id="drawerUserName">Patient</strong>
+            <small id="drawerAuthType">Email Account</small>
+          </div>
+        </div>
+        <button class="btn-outline-dark btn-full" id="signOutBtn" type="button">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+
+    <!-- Main Workspace -->
+    <div class="main-workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle-btn" id="toggleDrawerBtn" type="button" aria-label="Open navigation menu" title="Toggle Navigation Column">
+            ☰
+          </button>
+          <div>
+            <div class="topbar-title" id="topbarViewTitle">Home Dashboard</div>
+            <div class="topbar-subtitle" id="topbarPatientMeta">Complete Upper &amp; Lower Acrylic</div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="btn-primary btn-sm" id="topbarNewScanBtn" type="button">+ New Scan</button>
+          <button class="icon-btn" id="topbarBellBtn" type="button" title="Maintenance Reminders">
+            🔔 <span class="badge-count" id="activeAlertCount">3</span>
+          </button>
+          <button class="icon-btn" id="topbarSettingsBtn" type="button" title="AI Engine Settings">⚙️</button>
+        </div>
+      </header>
+
+      <!-- In-App Alert Toast -->
+      <div class="in-app-toast hidden" id="inAppToast" role="status" aria-live="polite">
+        <div class="toast-icon">🔔</div>
+        <div class="toast-body">
+          <strong id="toastTitle">Notification</strong>
+          <p id="toastMessage"></p>
+        </div>
+        <button class="toast-close" id="toastCloseBtn" type="button" aria-label="Dismiss">✕</button>
+      </div>
+
+      <main class="content-area">
+        <!-- =====================================================
+             VIEW 1: HOME DASHBOARD
+             ===================================================== -->
+        <section class="app-view active" id="view-home">
+          <div class="home-hero-grid">
+            <div class="card hero-score-card">
+              <div class="hero-card-top">
+                <div>
+                  <span class="eyebrow">CURRENT HYGIENE SCORE</span>
+                  <div class="hero-score-row">
+                    <span class="hero-score-num" id="homeCurrentScore">—</span>
+                    <span class="hero-score-denom">/ 100</span>
+                    <span class="status-badge" id="homeScoreStatus">—</span>
+                  </div>
+                  <p class="hero-score-desc" id="homeScoreSummary">
+                    Capture a denture image to run a fresh AI cleanliness evaluation.
+                  </p>
+                </div>
+                <button class="btn-primary" id="homeStartScanBtn" type="button">
+                  📷 Capture &amp; Analyze Denture
+                </button>
+              </div>
+              <div class="hero-meta-strip">
+                <div class="meta-tile">
+                  <small>Last Analysis Date</small>
+                  <strong id="homeLastAnalysisDate">—</strong>
+                </div>
+                <div class="meta-tile">
+                  <small>Cleaning Streak</small>
+                  <strong id="homeCleaningStreak">0 Days</strong>
+                </div>
+                <div class="meta-tile">
+                  <small>Denture Type &amp; Duration</small>
+                  <strong id="homeDentureSpec">—</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Clearly Visible Possible Infection Occurrences Card on Home Dashboard -->
+          <div class="card infection-section-card" id="homeInfectionCard">
+            <div class="card-header-row">
+              <div>
+                <h3>⚠️ Possible Infection Occurrences</h3>
+                <p class="muted-note" style="margin:2px 0 0;">Clinical risk screening based on your latest hygiene score, plaque biofilm, and prosthesis wear.</p>
+              </div>
+              <span class="status-badge" id="homeInfectionOverallBadge">—</span>
+            </div>
+            <div class="infection-grid" id="homeInfectionList"></div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header-row">
+                <h3>Score Interpretation Reference</h3>
+                <span class="tag">Clinical Scale</span>
+              </div>
+              <table class="score-table">
+                <thead>
+                  <tr>
+                    <th>Score Range</th>
+                    <th>Status</th>
+                    <th>Clinical Meaning</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>80 – 100</strong></td>
+                    <td><span class="status-badge status-excellent">Excellent</span></td>
+                    <td>Optimal cleanliness; minimal biofilm</td>
+                  </tr>
+                  <tr>
+                    <td><strong>60 – 79</strong></td>
+                    <td><span class="status-badge status-good">Good</span></td>
+                    <td>Acceptable; minor margin brushing advised</td>
+                  </tr>
+                  <tr>
+                    <td><strong>40 – 59</strong></td>
+                    <td><span class="status-badge status-fair">Fair</span></td>
+                    <td>Moderate plaque/stains; deep soak needed</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Below 40</strong></td>
+                    <td><span class="status-badge status-poor">Poor</span></td>
+                    <td>Heavy deposits; stomatitis &amp; odor risk</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card">
+              <div class="card-header-row">
+                <h3>Today's Maintenance Schedule</h3>
+                <button class="inline-link" data-goto-view="reminders" type="button">Manage All</button>
+              </div>
+              <div class="home-reminder-preview" id="homeReminderList"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header-row">
+              <h3>Recent Hygiene Trend</h3>
+              <button class="inline-link" data-goto-view="progress" type="button">Full Progress Dashboard →</button>
+            </div>
+            <div class="chart-box" id="homeQuickChart"></div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             VIEW 2: DENTURE CAPTURE MODULE
+             ===================================================== -->
+        <section class="app-view" id="view-capture">
+          <div class="view-header">
+            <h2>Denture Image Capture</h2>
+            <p>Capture a clear photograph using your device camera or upload an existing image for AI plaque, stain, and debris analysis.</p>
+          </div>
+
+          <div class="two-col-grid wide-left">
+            <div class="card">
+              <div class="capture-mode-tabs">
+                <button class="mode-tab active" data-capture-mode="camera" type="button">📷 Live Camera</button>
+                <button class="mode-tab" data-capture-mode="upload" type="button">🖼️ Upload File</button>
+                <button class="mode-tab" data-capture-mode="samples" type="button">🧪 Sample Specimens</button>
+              </div>
+
+              <!-- Live Camera -->
+              <div class="capture-pane active" id="pane-camera">
+                <div class="camera-viewfinder">
+                  <video id="cameraVideo" autoplay playsinline muted class="hidden"></video>
+                  <canvas id="capturedPreviewCanvas" class="hidden"></canvas>
+                  <div class="camera-placeholder" id="cameraPlaceholder">
+                    <div class="cam-icon">📸</div>
+                    <p>Click <strong>Start Camera</strong> to capture your denture inside the alignment guide.</p>
+                    <small id="cameraStatusNote">Camera runs locally in your browser via WebRTC.</small>
+                  </div>
+                  <div class="arch-reticle" aria-hidden="true">
+                    <svg viewBox="0 0 260 180" fill="none">
+                      <path d="M40 135C40 68 78 28 130 28C182 28 220 68 220 135" stroke="rgba(45,212,191,0.85)" stroke-width="2.5" stroke-dasharray="7 5" />
+                      <path d="M72 132C72 88 96 62 130 62C164 62 188 88 188 132" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" stroke-dasharray="4 4" />
+                    </svg>
+                    <span>Center Denture Arch</span>
+                  </div>
+                </div>
+                <div class="camera-controls">
+                  <button class="btn-secondary" id="startCameraBtn" type="button">Start Camera</button>
+                  <button class="btn-outline-sm hidden" id="switchCameraBtn" type="button">🔄 Flip Camera</button>
+                  <button class="btn-primary hidden" id="snapPhotoBtn" type="button">● Capture Photo</button>
+                  <button class="btn-outline-sm hidden" id="retakePhotoBtn" type="button">↺ Retake</button>
+                </div>
+              </div>
+
+              <!-- File Upload -->
+              <div class="capture-pane" id="pane-upload">
+                <label class="upload-dropzone" id="uploadDropzone">
+                  <input type="file" id="imageFileInput" accept="image/*" capture="environment" hidden />
+                  <div class="upload-icon">📤</div>
+                  <strong>Click to Select or Drag &amp; Drop Denture Photo</strong>
+                  <span>Supports JPG, PNG, WebP</span>
+                </label>
+              </div>
+
+              <!-- Clinical Samples -->
+              <div class="capture-pane" id="pane-samples">
+                <p class="muted-note">Load a synthetic clinical specimen to evaluate the AI analysis &amp; scoring engine:</p>
+                <div class="sample-grid">
+                  <button class="sample-card" data-sample="clean" type="button">
+                    <span class="status-badge status-excellent">Excellent</span>
+                    <strong>Clean Prosthesis</strong>
+                    <small>Minimal biofilm, bright acrylic</small>
+                  </button>
+                  <button class="sample-card" data-sample="moderate" type="button">
+                    <span class="status-badge status-good">Good / Fair</span>
+                    <strong>Plaque &amp; Tea Stains</strong>
+                    <small>Interdental biofilm + staining</small>
+                  </button>
+                  <button class="sample-card" data-sample="heavy" type="button">
+                    <span class="status-badge status-poor">Poor</span>
+                    <strong>Heavy Debris &amp; Plaque</strong>
+                    <small>Dense palatal biofilm &amp; deposits</small>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-stack">
+              <div class="card">
+                <h3>Image Acquisition Tips</h3>
+                <ul class="guide-list">
+                  <li>Shake off excess water droplets before imaging.</li>
+                  <li>Place the denture on a clean, plain matte surface.</li>
+                  <li>Use bright, even room lighting to avoid flash glare.</li>
+                  <li>Capture both the acrylic base and tooth surfaces clearly.</li>
+                </ul>
+              </div>
+
+              <div class="card hidden" id="capturedReadyCard">
+                <div class="card-header-row">
+                  <h3>Captured Image Ready</h3>
+                  <span class="pill pill-teal" id="capturedSourceTag">Camera</span>
+                </div>
+                <div class="ready-preview-wrap">
+                  <img id="readyPreviewImg" alt="Captured denture preview" />
+                  <div class="ready-meta">
+                    <div id="readyImgResolution">Resolution: —</div>
+                    <div>Quality: Verified for AI Analysis</div>
+                  </div>
+                </div>
+                <button class="btn-primary btn-full" id="runAiAnalysisBtn" type="button" style="margin-top:14px;">
+                  Run AI Analysis &amp; Generate Hygiene Score
+                </button>
+              </div>
+
+              <!-- Running Analysis Overlay Box -->
+              <div class="card hidden" id="analysisRunningCard">
+                <div class="running-row">
+                  <div class="pulse-ring"></div>
+                  <div>
+                    <strong id="analysisStatusTitle">Analyzing Denture Surface...</strong>
+                    <p class="muted-note" id="analysisStatusSub" style="margin:2px 0 0;">Detecting plaque biofilm, extrinsic stains, and surface debris</p>
+                  </div>
+                </div>
+                <div class="progress-track" style="margin-top:12px;">
+                  <div class="progress-fill" id="analysisProgressBar" style="width:0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             VIEW 3: AI ANALYSIS, HYGIENE SCORE & RECOMMENDATIONS
+             ===================================================== -->
+        <section class="app-view" id="view-analysis">
+          <div class="view-header">
+            <h2>AI Analysis &amp; Hygiene Score</h2>
+            <p>Quantitative plaque, stain, and debris detection with personalized prosthodontic care guidance.</p>
+          </div>
+
+          <div class="card empty-state-card hidden" id="noAnalysisYetCard">
+            <h3>No Active Scan Loaded</h3>
+            <p>Capture or upload a denture image to view AI surface detection, hygiene score, and tailored recommendations.</p>
+            <button class="btn-primary" data-goto-view="capture" type="button">Go to Denture Capture</button>
+          </div>
+
+          <div id="analysisResultsContainer">
+            <div class="two-col-grid wide-left">
+              <!-- Visual Overlay Card -->
+              <div class="card">
+                <div class="card-header-row">
+                  <h3>AI Surface Detection Map</h3>
+                  <span class="tag" id="analysisConfidenceTag">Confidence: —</span>
+                </div>
+
+                <div class="overlay-toggle-bar">
+                  <button class="overlay-btn active" data-overlay="combined" type="button">All Findings</button>
+                  <button class="overlay-btn" data-overlay="plaque" type="button">Plaque Only</button>
+                  <button class="overlay-btn" data-overlay="stains" type="button">Stains &amp; Debris</button>
+                  <button class="overlay-btn" data-overlay="original" type="button">Original Image</button>
+                </div>
+
+                <div class="detection-canvas-wrap">
+                  <canvas id="detectionOverlayCanvas"></canvas>
+                </div>
+
+                <div class="legend-row">
+                  <span><i class="swatch plaque"></i> Plaque Biofilm</span>
+                  <span><i class="swatch stain"></i> Extrinsic Stains</span>
+                  <span><i class="swatch debris"></i> Surface Debris</span>
+                  <span><i class="swatch clean"></i> Clean Surface</span>
+                </div>
+              </div>
+
+              <!-- Hygiene Score Gauge + Interpretation -->
+              <div class="col-stack">
+                <div class="card score-hero-card">
+                  <div class="gauge-wrap">
+                    <svg class="score-gauge" viewBox="0 0 180 180">
+                      <circle class="gauge-bg" cx="90" cy="90" r="74" />
+                      <circle class="gauge-arc" id="scoreGaugeArc" cx="90" cy="90" r="74" />
+                    </svg>
+                    <div class="gauge-center">
+                      <span class="score-number" id="scoreNumberDisplay">0</span>
+                      <span class="score-max">/ 100</span>
+                    </div>
+                  </div>
+                  <div class="status-badge large" id="scoreStatusBadge">—</div>
+                  <p class="score-summary-text" id="scoreSummaryText"></p>
+
+                  <div class="subscore-row">
+                    <div class="subscore-pill">
+                      <small>Plaque-Free</small>
+                      <strong id="subPlaqueScore">—</strong>
+                    </div>
+                    <div class="subscore-pill">
+                      <small>Stain Control</small>
+                      <strong id="subStainScore">—</strong>
+                    </div>
+                    <div class="subscore-pill">
+                      <small>Debris Clear</small>
+                      <strong id="subDebrisScore">—</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <h3>Score Interpretation</h3>
+                  <div class="interp-mini-grid">
+                    <div class="interp-row" data-tier="Excellent"><span>80 – 100</span><span class="status-badge status-excellent">Excellent</span></div>
+                    <div class="interp-row" data-tier="Good"><span>60 – 79</span><span class="status-badge status-good">Good</span></div>
+                    <div class="interp-row" data-tier="Fair"><span>40 – 59</span><span class="status-badge status-fair">Fair</span></div>
+                    <div class="interp-row" data-tier="Poor"><span>Below 40</span><span class="status-badge status-poor">Poor</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Prominent Possible Infection Occurrences Section in AI Analysis -->
+            <div class="card infection-section-card" style="margin-top:18px;">
+              <div class="card-header-row">
+                <div>
+                  <h3>⚠️ Possible Infection Occurrences</h3>
+                  <p class="muted-note" style="margin:2px 0 0;">Potential oral infections linked to detected biofilm, stains, debris, and prosthesis duration.</p>
+                </div>
+                <span class="tag">Clinical Risk Screening</span>
+              </div>
+              <div class="infection-grid" id="analysisInfectionList"></div>
+            </div>
+
+            <div class="two-col-grid" style="margin-top:18px;">
+              <!-- Surface Coverage & Oral Risks -->
+              <div class="card">
+                <h3>Surface Coverage &amp; Risk Indicators</h3>
+                <div class="metric-bars">
+                  <div class="mbar-item">
+                    <div class="mbar-head"><span>Plaque / Biofilm Deposits</span><strong id="pctPlaque">0%</strong></div>
+                    <div class="mbar-track"><div class="mbar-fill fill-plaque" id="barPlaque"></div></div>
+                  </div>
+                  <div class="mbar-item">
+                    <div class="mbar-head"><span>Extrinsic Stains</span><strong id="pctStains">0%</strong></div>
+                    <div class="mbar-track"><div class="mbar-fill fill-stain" id="barStains"></div></div>
+                  </div>
+                  <div class="mbar-item">
+                    <div class="mbar-head"><span>Loose Surface Debris</span><strong id="pctDebris">0%</strong></div>
+                    <div class="mbar-track"><div class="mbar-fill fill-debris" id="barDebris"></div></div>
+                  </div>
+                  <div class="mbar-item">
+                    <div class="mbar-head"><span>Verified Clean Surface</span><strong id="pctClean">0%</strong></div>
+                    <div class="mbar-track"><div class="mbar-fill fill-clean" id="barClean"></div></div>
+                  </div>
+                </div>
+
+                <div class="zone-findings" id="zoneFindingsList"></div>
+                <div class="risk-grid" id="oralRiskGrid"></div>
+              </div>
+
+              <!-- Personalized Recommendation Engine -->
+              <div class="card">
+                <div class="card-header-row">
+                  <h3>Personalized Recommendations</h3>
+                  <span class="pill pill-teal" id="recDentureTag">Tailored Plan</span>
+                </div>
+                <div class="education-alert hidden" id="educationAlertBox">
+                  <div class="edu-icon">🩺</div>
+                  <div>
+                    <strong>Hygiene Education &amp; Recall Recommended</strong>
+                    <p>Score below 60 indicates persistent biofilm accumulation. Review brushing technique and consider a prosthodontic cleaning checkup.</p>
+                  </div>
+                </div>
+                <div class="rec-list" id="recommendationsList"></div>
+
+                <div class="analysis-actions-row">
+                  <button class="btn-secondary" data-goto-view="capture" type="button">Scan Another Image</button>
+                  <button class="btn-primary" id="saveScanToHistoryBtn" type="button">Save Scan &amp; View Progress</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             VIEW 4: MAINTENANCE REMINDER MODULE
+             ===================================================== -->
+        <section class="app-view" id="view-reminders">
+          <div class="view-header">
+            <h2>Maintenance Reminder Module</h2>
+            <p>Schedule daily rinsing, non-abrasive brushing, and overnight soaking reminders to maintain consistent denture hygiene.</p>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header-row">
+                <h3>Active Care Schedule</h3>
+                <button class="btn-outline-sm" id="testReminderBtn" type="button">Send Test Alert</button>
+              </div>
+              <p class="muted-note">
+                Check off tasks as you complete them today to grow your cleaning streak.
+                <button class="inline-link" id="enableBrowserNotifyBtn" type="button">Enable Browser Notifications</button>
+              </p>
+              <div class="reminder-list" id="reminderList"></div>
+            </div>
+
+            <div class="card">
+              <h3>Add Custom Maintenance Reminder</h3>
+              <form class="form-grid" id="addReminderForm" style="margin-top:12px;">
+                <label class="field">
+                  <span>Reminder Task</span>
+                  <input type="text" id="newReminderLabel" placeholder="e.g., Post-dinner brush & tablet soak" required />
+                </label>
+                <div class="field-row">
+                  <label class="field">
+                    <span>Daily Time</span>
+                    <input type="time" id="newReminderTime" value="13:30" required />
+                  </label>
+                  <label class="field">
+                    <span>Frequency</span>
+                    <select id="newReminderFreq">
+                      <option value="Daily">Daily</option>
+                      <option value="Weekly">Weekly</option>
+                    </select>
+                  </label>
+                </div>
+                <button class="btn-primary" type="submit">+ Schedule Reminder</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             VIEW 5: PROGRESS TRACKING DASHBOARD
+             ===================================================== -->
+        <section class="app-view" id="view-progress">
+          <div class="view-header view-header-row">
+            <div>
+              <h2>Progress Tracking Dashboard</h2>
+              <p>Monitor daily hygiene scores, weekly trends, and monthly improvement over time.</p>
+            </div>
+            <div class="history-actions">
+              <button class="btn-outline-sm" id="exportReportBtn" type="button">Export CSV Report</button>
+              <button class="btn-outline-sm danger" id="resetHistoryBtn" type="button">Reset Demo Data</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <small>Current Hygiene Score</small>
+              <strong id="kpiLatestScore">—</strong>
+              <span class="kpi-delta" id="kpiDelta">—</span>
+            </div>
+            <div class="kpi-card">
+              <small>30-Day Average</small>
+              <strong id="kpiAvgScore">—</strong>
+              <span class="kpi-sub" id="kpiTotalScans">0 scans</span>
+            </div>
+            <div class="kpi-card">
+              <small>Cleaning Streak &amp; Adherence</small>
+              <strong id="kpiStreak">—</strong>
+              <span class="kpi-sub" id="kpiCompliance">0% daily tasks</span>
+            </div>
+          </div>
+
+          <div class="two-col-grid" style="margin-top:18px;">
+            <div class="card">
+              <div class="card-header-row">
+                <h3>Daily Hygiene Scores</h3>
+                <span class="tag">Last 14 Days</span>
+              </div>
+              <div class="chart-box" id="dailyScoresChart"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header-row">
+                <h3>Weekly Trends</h3>
+                <span class="tag">Weekly Averages</span>
+              </div>
+              <div class="chart-box" id="weeklyTrendsChart"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:18px;">
+            <div class="card-header-row">
+              <h3>Monthly Improvement Graph</h3>
+              <span class="tag">30-Day Trajectory</span>
+            </div>
+            <div class="chart-box tall" id="monthlyImprovementChart"></div>
+          </div>
+
+          <div class="card" style="margin-top:18px;">
+            <div class="card-header-row">
+              <h3>Recorded Analysis Log</h3>
+              <span class="tag" id="logCountTag">0 records</span>
+            </div>
+            <div class="history-list" id="historyLogList"></div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             VIEW 6: PATIENT PROFILE
+             ===================================================== -->
+        <section class="app-view" id="view-profile">
+          <div class="view-header">
+            <h2>Patient Profile &amp; Prosthesis Details</h2>
+            <p>Update demographic and denture usage metadata used to personalize hygiene recommendations.</p>
+          </div>
+
+          <div class="card" style="max-width:680px;">
+            <form id="profileEditForm" class="form-grid">
+              <div class="field-row">
+                <label class="field">
+                  <span>Full Name</span>
+                  <input type="text" id="profName" required />
+                </label>
+                <label class="field">
+                  <span>Account Type / Email</span>
+                  <input type="text" id="profEmail" disabled />
+                </label>
+              </div>
+              <div class="field-row">
+                <label class="field">
+                  <span>Age</span>
+                  <input type="number" id="profAge" min="18" max="110" required />
+                </label>
+                <label class="field">
+                  <span>Gender</span>
+                  <select id="profGender">
+                    <option value="Female">Female</option>
+                    <option value="Male">Male</option>
+                    <option value="Non-binary">Non-binary</option>
+                    <option value="Prefer not to say">Prefer not to say</option>
+                  </select>
+                </label>
+              </div>
+              <div class="field-row">
+                <label class="field">
+                  <span>Denture Type</span>
+                  <select id="profDentureType">
+                    <option value="Complete Upper & Lower Acrylic">Complete Upper &amp; Lower Acrylic</option>
+                    <option value="Complete Upper Acrylic">Complete Upper Acrylic</option>
+                    <option value="Complete Lower Acrylic">Complete Lower Acrylic</option>
+                    <option value="Removable Partial Acrylic">Removable Partial Acrylic</option>
+                    <option value="Cast Metal Partial Denture">Cast Metal Partial Denture</option>
+                    <option value="Implant-Supported Overdenture">Implant-Supported Overdenture</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Duration of Use</span>
+                  <select id="profDuration">
+                    <option value="Less than 6 months">Less than 6 months</option>
+                    <option value="6 – 12 months">6 – 12 months</option>
+                    <option value="1 – 3 years">1 – 3 years</option>
+                    <option value="3 – 5 years">3 – 5 years</option>
+                    <option value="5+ years">5+ years</option>
+                  </select>
+                </label>
+              </div>
+              <button class="btn-primary" type="submit">Save Profile Changes</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             VIEW 7: PATIENT RECORDS & DATABASE
+             ===================================================== -->
+        <section class="app-view" id="view-database">
+          <div class="view-header view-header-row">
+            <div>
+              <h2>Patient Records &amp; Database</h2>
+              <p>Organized clinical records for registered patients, denture hygiene scans, plaque metrics, care plans, and reminders.</p>
+            </div>
+            <button class="btn-outline-sm" id="exportDbJsonBtn" type="button">Download Backup</button>
+          </div>
+
+          <div class="db-summary-strip" id="dbSummaryStrip"></div>
+
+          <div class="card">
+            <div class="card-header-row" style="flex-wrap:wrap;">
+              <div class="db-tabs" id="dbRecordTabs">
+                <button class="db-tab active" data-db-table="patient_profiles" type="button">Patient Profiles</button>
+                <button class="db-tab" data-db-table="denture_scans" type="button">Scan History</button>
+                <button class="db-tab" data-db-table="plaque_metrics" type="button">Plaque &amp; Debris</button>
+                <button class="db-tab" data-db-table="recommendations" type="button">Recommendations</button>
+                <button class="db-tab" data-db-table="maintenance_reminders" type="button">Reminders</button>
+              </div>
+              <span class="tag" id="dbRowCountTag">0 records</span>
+            </div>
+            <div class="data-table-wrap" id="dbHumanTableWrap"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal: AI Server Settings -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="settingsModalTitle">AI Analysis Configuration</h3>
+        <button class="modal-close" id="closeSettingsBtn" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>AI Inference Mode</span>
+          <select id="aiServerModeSelect">
+            <option value="local">Built-in Browser Vision Analyzer (Offline Ready)</option>
+            <option value="remote">Custom Remote AI Server Endpoint (POST /analyze)</option>
+          </select>
+        </label>
+        <label class="field hidden" id="remoteEndpointWrap">
+          <span>Remote AI Server URL</span>
+          <input type="url" id="remoteEndpointInput" placeholder="https://api.example.com/v1/denture/analyze" />
+          <small>Sends multipart/form-data image; falls back to local analyzer if unreachable.</small>
+        </label>
+        <button class="btn-primary btn-full" id="saveSettingsBtn" type="button">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/analyzer.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
